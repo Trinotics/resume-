@@ -1,0 +1,16 @@
+{
+  "name": "Resume",
+  "short_name": "Resume",
+  "start_url": "/resume-/",
+  "scope": "/resume-/",
+  "display": "standalone",
+  "background_color": "#4f46e5",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3135/3135692.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
