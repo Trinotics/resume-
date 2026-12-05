@@ -9,10 +9,10 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#4f46e5" />
-  <link id="app-manifest-link" rel="manifest" href="" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Ctext x='90' y='118' font-family='Inter,Arial,sans-serif' font-size='96' font-weight='800' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Ctext x='90' y='118' font-family='Inter,Arial,sans-serif' font-size='96' font-weight='800' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E" />
   <title>Resume — Paperless Resume Sharing</title>
+  <link rel="manifest" href="manifest.json" />
 
   <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -114,29 +114,28 @@
       </div>
     </section>
 
-    <!-- ==================== SCREEN: LOGIN & PROFILE SETUP ==================== -->
+    <!-- ==================== SCREEN: LOGIN, 4-DIGIT PIN & PROFILE SETUP ==================== -->
     <section id="screen-login" class="hidden flex-1 flex flex-col justify-center p-6 overflow-y-auto bg-white dark:bg-slate-900">
       <div class="mb-8">
         <div class="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center mb-4 shadow-md shadow-brand-600/20">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
         </div>
         <h2 id="login-title" class="text-2xl font-extrabold tracking-tight">Welcome to <span data-app-name>Resume</span></h2>
-        <p id="login-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">Sign in with your phone number to get your permanent QR &amp; ID.</p>
+        <p id="login-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">Sign in with your mobile number &amp; personal 4-digit PIN.</p>
       </div>
 
-      <!-- Step 1: Phone -->
+      <!-- Step 1: Phone + Legal Consent -->
       <div id="login-step-phone" class="space-y-4 animate-fade-in">
         <div id="device-binding-banner" class="hidden p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-200"></div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Phone Number</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Mobile Number</label>
           <div class="flex gap-2">
             <input id="input-phone-code" type="text" value="+91" maxlength="5" class="w-20 px-3 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
             <input id="input-phone-number" type="tel" inputmode="numeric" placeholder="91234 56789" maxlength="12" class="flex-1 px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
           </div>
           <p id="phone-error" class="hidden text-xs text-rose-500 font-medium mt-1.5"></p>
         </div>
-        <div id="recaptcha-container"></div>
 
         <!-- Mandatory Legal Consent Checkbox -->
         <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer">
@@ -151,27 +150,47 @@
         </label>
         <p id="consent-error" class="hidden text-xs text-rose-500 font-medium -mt-2"></p>
 
-        <button id="btn-send-otp" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold shadow-lg shadow-brand-600/25 transition">
-          Send OTP
+        <button id="btn-phone-continue" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold shadow-lg shadow-brand-600/25 transition">
+          Continue
         </button>
       </div>
 
-      <!-- Step 2: OTP -->
-      <div id="login-step-otp" class="hidden space-y-4 animate-fade-in">
-        <div class="p-3 rounded-2xl bg-brand-50 dark:bg-brand-900/30 border border-brand-200 dark:border-brand-800 text-xs text-brand-700 dark:text-brand-200">
-          Enter the 6-digit verification code sent via SMS to your mobile number.
+      <!-- Step 2: Personal 4-Digit PIN (Create or Unlock) -->
+      <div id="login-step-pin" class="hidden space-y-4 animate-fade-in">
+        <!-- Create PIN (New Account) -->
+        <div id="pin-mode-create" class="hidden space-y-4">
+          <div class="p-3 rounded-2xl bg-brand-50 dark:bg-brand-900/30 border border-brand-200 dark:border-brand-800 text-xs text-brand-700 dark:text-brand-200">
+            Create a personal 4-digit PIN to protect your resumes offline on this device.
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Create a 4-Digit PIN</label>
+            <input id="input-pin-create" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="••••" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-2xl font-mono font-bold tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Confirm 4-Digit PIN</label>
+            <input id="input-pin-confirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="••••" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-2xl font-mono font-bold tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Enter 6-Digit OTP</label>
-          <input id="input-otp" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-xl font-mono font-bold tracking-[0.4em] focus:outline-none focus:ring-2 focus:ring-brand-500" />
-          <p id="otp-error" class="hidden text-xs text-rose-500 font-medium mt-1.5"></p>
+
+        <!-- Unlock PIN (Returning User) -->
+        <div id="pin-mode-unlock" class="hidden space-y-4">
+          <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-200">
+            Welcome back! Enter your 4-digit PIN to unlock your account.
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Enter your 4-Digit PIN</label>
+            <input id="input-pin-unlock" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" placeholder="••••" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-2xl font-mono font-bold tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
         </div>
-        <button id="btn-verify-otp" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold shadow-lg shadow-brand-600/25 transition disabled:opacity-50">
-          Verify &amp; Continue
+
+        <p id="pin-error" class="hidden text-xs text-rose-500 font-medium"></p>
+
+        <button id="btn-submit-pin" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold shadow-lg shadow-brand-600/25 transition">
+          Continue
         </button>
         <div class="flex items-center justify-between text-xs pt-1">
           <button id="btn-change-phone" class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-medium">Change number</button>
-          <button id="btn-resend-otp" disabled class="text-brand-600 dark:text-brand-400 font-semibold disabled:opacity-40">Resend in 30s</button>
+          <span class="text-[11px] text-slate-400">Stored locally with SHA-256</span>
         </div>
       </div>
 
@@ -548,7 +567,7 @@
           </button>
           <div id="settings-version-row" class="px-4 py-3.5 text-sm flex items-center justify-between text-slate-500">
             <span>App Version (Android &amp; iOS)</span>
-            <span id="settings-version" class="font-mono text-xs font-semibold">v1.2.0</span>
+            <span id="settings-version" class="font-mono text-xs font-semibold">v1.3.0</span>
           </div>
         </div>
 
@@ -567,34 +586,17 @@
 
   </div>
 
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-    import {
-      getAuth,
-      RecaptchaVerifier,
-      signInWithPhoneNumber,
-      signOut,
-      deleteUser,
-    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-
+  <script>
     /* =====================================================================
-     * CONSTANTS, FIREBASE PHONE AUTH & MONETIZATION CONFIGURATION
-     * 1. Paste your free Firebase Web App config below for real SMS OTP.
-     * 2. Update ADMIN_UPI_ID and ADMIN_NAME with your real UPI details.
+     * CONSTANTS, PIN AUTH & MONETIZATION CONFIGURATION
+     * 100% self-contained, zero-cost, offline-capable PWA.
+     * Update ADMIN_UPI_ID and ADMIN_NAME with your real UPI details.
      * ===================================================================== */
     const APP_NAME = 'Resume';
     const ADMIN_UPI_ID = 'yourname@upi'; // <-- Replace with your UPI ID (e.g. name@okaxis)
     const ADMIN_NAME = 'Resume App';     // <-- Replace with your Payee Name
 
-    const FIREBASE_CONFIG = {
-      apiKey: '',            // <-- Paste your Firebase Web API Key
-      authDomain: '',        // <-- e.g. your-project.firebaseapp.com
-      projectId: '',         // <-- e.g. your-project-id
-      storageBucket: '',     // <-- e.g. your-project.appspot.com
-      messagingSenderId: '', // <-- e.g. 123456789012
-      appId: '',             // <-- e.g. 1:123456789012:web:abcdef
-    };
-
+    const PIN_SALT = 'RSM_USER_PIN_SALT_2026';
     const ADMIN_SALT = "RSM_ADM_SALT_9X7Q";
     const ADMIN_PASS_HASH = "95132c630640f0aa4cfa52e7d52db771a559a50dbe4cfe2a43cc06fb508bb5ec";
     const ADMIN_GUARD_STORAGE_KEY = 'resume_app_admin_guard_v1';
@@ -611,7 +613,7 @@
 
     const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
     const ID_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 unambiguous chars
-    const APP_VERSION = 'v1.2.0';
+    const APP_VERSION = 'v1.3.0';
     const DEMO_ID = 'DEMO2026';
     const REPORT_COOLDOWN_MS = 60 * 1000;
     const STORAGE_KEY = 'resume_app_state_v3';
@@ -624,7 +626,6 @@
     // Platform detection for Android & iOS
     const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const IS_ANDROID = /Android/i.test(navigator.userAgent);
     const IS_STANDALONE = window.matchMedia('(display-mode: standalone)').matches ||
       Boolean(window.navigator.standalone);
     let deferredInstallPrompt = null;
@@ -643,7 +644,8 @@
     let state = {
       onboarded: false,
       theme: 'light',
-      user: null, // { phone, firstName, lastName, uniqueId, consentedAt, nameLastChangedAt, deviceHash }
+      user: null,         // Active logged-in user
+      savedAccount: null, // Persisted bound account on this device for returning PIN login
       subscription: {
         expiresAt: 0,
         unlockedExtraSlots: 0, // 0->3, 1->4, 2->5
@@ -656,11 +658,6 @@
     };
 
     // Transient UI state
-    let firebaseApp = null;
-    let firebaseAuth = null;
-    let recaptchaVerifier = null;
-    let otpConfirmationResult = null;
-    let deleteOtpConfirmation = null;
     let currentDeviceHash = '';
     let boundDeviceRecord = null;
     let currentSessionToken = '';
@@ -671,9 +668,8 @@
     let adminLockoutInterval = null;
     let onboardIndex = 0;
     let pendingPhone = '';
-    let pendingPhoneE164 = '';
-    let otpTimerInterval = null;
-    let otpSecondsLeft = 30;
+    let pendingPinHash = '';
+    let isReturningPinFlow = false;
     let draftUpload = null;
     let uploadCancelled = false;
     let isPublishing = false;
@@ -806,6 +802,8 @@
       }
       const adminInput = document.getElementById('admin-passcode-input');
       if (adminInput) adminInput.value = '';
+      const delPinInput = document.getElementById('modal-del-pin');
+      if (delPinInput) delPinInput.value = '';
       const backdrop = document.getElementById('modal-backdrop');
       backdrop.classList.add('hidden');
       document.getElementById('modal-card').innerHTML = '';
@@ -814,29 +812,6 @@
     document.getElementById('modal-backdrop').addEventListener('click', (e) => {
       if (e.target.id === 'modal-backdrop') closeModal();
     });
-
-    function initMobileAppManifest() {
-      try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#4f46e5"/><text x="256" y="336" font-family="Inter,Arial,sans-serif" font-size="280" font-weight="800" fill="white" text-anchor="middle">R</text></svg>`;
-        const iconDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
-        const manifest = {
-          name: `${APP_NAME} — Paperless Resume Sharing`,
-          short_name: APP_NAME,
-          start_url: '.',
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#4f46e5',
-          theme_color: '#4f46e5',
-          icons: [
-            { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-            { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' },
-          ],
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const link = document.getElementById('app-manifest-link');
-        if (link) link.href = URL.createObjectURL(blob);
-      } catch {}
-    }
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -913,6 +888,7 @@
             onboarded: Boolean(parsed.onboarded),
             theme: parsed.theme === 'dark' ? 'dark' : 'light',
             user: parsed.user || null,
+            savedAccount: parsed.savedAccount || parsed.user || null,
             subscription: {
               expiresAt: Number(parsed.subscription?.expiresAt || 0),
               unlockedExtraSlots: Number(parsed.subscription?.unlockedExtraSlots || 0),
@@ -1068,8 +1044,21 @@
     function handleConcurrentSessionConflict() {
       state.user = null;
       saveState();
+      document.getElementById('screen-settings').classList.add('hidden');
+      document.getElementById('screen-viewer').classList.add('hidden');
+      resetLoginStepsToPhone();
       showScreen('screen-login');
-      showToast('Another active session opened. Re-authenticate to continue.', 'error');
+      openModal(`
+        <div class="text-center space-y-3">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-300 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+          </div>
+          <h3 class="text-base font-extrabold">Simultaneous Session Detected</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Only one active session is allowed at a time. Please unlock again with your 4-digit PIN.</p>
+          <button id="btn-session-reauth" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold shadow">Re-Authenticate with PIN</button>
+        </div>
+      `);
+      document.getElementById('btn-session-reauth').onclick = closeModal;
     }
 
     /* =====================================================================
@@ -1150,6 +1139,10 @@
       } catch {}
       const utf8 = unescape(encodeURIComponent(message));
       return sha256Fallback(utf8);
+    }
+
+    async function hashUserPin(phoneDisplay, pinDigits) {
+      return sha256Hex(`${PIN_SALT}:${String(phoneDisplay || '').trim()}:${String(pinDigits || '').trim()}`);
     }
 
     /* =====================================================================
@@ -1366,7 +1359,6 @@
         </div>
       `);
 
-      // Generate UPI QR code
       try {
         new QRCode(document.getElementById('upi-qr-box'), {
           text: upiUrl,
@@ -1520,7 +1512,7 @@
       async function verifyPasscode() {
         if (syncLockoutUi()) return;
         const val = inputEl.value.trim();
-        inputEl.value = ''; // Always clear immediately so passcode never lingers
+        inputEl.value = '';
         if (!val) {
           errEl.textContent = 'Please enter the admin passcode.';
           errEl.classList.remove('hidden');
@@ -1629,10 +1621,10 @@
           <button id="modal-close-x" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold">&times;</button>
         </div>
         <div class="text-xs text-slate-600 dark:text-slate-300 space-y-2.5 leading-relaxed">
-          <p><strong>1. Data Collected:</strong> ${APP_NAME} collects your verified phone number, First &amp; Last Name, deterministic device fingerprint hash (for anti-sharing protection), uploaded PDF resumes, and extracted links.</p>
+          <p><strong>1. Data Collected:</strong> ${APP_NAME} stores your mobile number, salted SHA-256 PIN hash (never your raw PIN), First &amp; Last Name, deterministic device fingerprint hash (for anti-sharing protection), uploaded PDF resumes, and extracted links locally on your device.</p>
           <p><strong>2. Local Storage &amp; Public Sharing:</strong> Uploaded PDFs and metadata are stored locally on your device. When you publish and share your Permanent ID or QR code, anyone with that ID/QR can view your pinned resume and verified owner name.</p>
           <p><strong>3. Sensitive Personal Data Notice (DPDP Act, India):</strong> Do not include Aadhaar numbers, PAN, bank details, or private home addresses in resumes you choose to publish. You are solely responsible for the contents of your uploaded PDFs.</p>
-          <p><strong>4. Data Deletion:</strong> You may permanently delete your account, device binding, and all stored resumes at any time via <em>Settings &rarr; Delete My Account &amp; All Data</em>.</p>
+          <p><strong>4. Data Deletion:</strong> You may permanently delete your account, PIN hash, device binding, and all stored resumes at any time via <em>Settings &rarr; Delete My Account &amp; All Data</em>.</p>
         </div>
         <button id="modal-ok" class="w-full mt-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Close</button>
       `);
@@ -1674,8 +1666,9 @@
       });
       if (id === 'screen-login') {
         const banner = document.getElementById('device-binding-banner');
-        if (boundDeviceRecord && boundDeviceRecord.phone) {
-          banner.innerHTML = `<strong>Device Bound:</strong> This device is bound to <strong>${escapeHtml(boundDeviceRecord.phone)}</strong> (${escapeHtml(currentDeviceHash)}).`;
+        const boundPhone = (boundDeviceRecord && boundDeviceRecord.phone) || (state.savedAccount && state.savedAccount.phone);
+        if (boundPhone) {
+          banner.innerHTML = `<strong>Device Bound:</strong> This device is bound to <strong>${escapeHtml(boundPhone)}</strong> (${escapeHtml(currentDeviceHash)}).`;
           banner.classList.remove('hidden');
         } else {
           banner.classList.add('hidden');
@@ -1766,147 +1759,96 @@
     });
 
     /* =====================================================================
-     * REAL FIREBASE PHONE AUTH & STRICT MOBILE VALIDATION
+     * STRICT INDIAN MOBILE VALIDATION & PERSONAL 4-DIGIT PIN AUTH
      * ===================================================================== */
-    function initFirebaseAuth() {
-      try {
-        let cfg = FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey ? FIREBASE_CONFIG : null;
-        if (!cfg && typeof window.__firebase_config !== 'undefined' && window.__firebase_config) {
-          cfg = typeof window.__firebase_config === 'string'
-            ? JSON.parse(window.__firebase_config)
-            : window.__firebase_config;
-        }
-        if (cfg && cfg.apiKey) {
-          firebaseApp = initializeApp(cfg);
-          firebaseAuth = getAuth(firebaseApp);
-          firebaseAuth.useDeviceLanguage();
-        }
-      } catch (err) {
-        console.error('Firebase Auth init failed:', err);
-        firebaseAuth = null;
-      }
-    }
-
-    function validateMobileNumber(rawCode, rawNumber) {
-      const code = String(rawCode || '').trim();
-      const digits = String(rawNumber || '').replace(/\D/g, '');
+    function validateIndianMobileNumber(rawCode, rawNumber) {
+      const code = String(rawCode || '').trim() || '+91';
+      const cleaned = String(rawNumber || '').replace(/[\s-]+/g, '').replace(/\D/g, '');
 
       if (!/^\+[1-9]\d{0,3}$/.test(code)) {
-        return { ok: false, error: 'Enter a valid country code (e.g. +91).' };
+        return { ok: false, error: 'Enter a valid country code (default +91).' };
       }
-      if (!digits) {
-        return { ok: false, error: 'Please enter your mobile number.' };
+      if (!cleaned || cleaned.length !== 10) {
+        return { ok: false, error: 'Enter an exact 10-digit mobile number.' };
       }
-      if (/^(\d)\1+$/.test(digits)) {
-        return { ok: false, error: 'Please enter a real, active mobile number.' };
+      if (!/^[6-9]\d{9}$/.test(cleaned)) {
+        return { ok: false, error: 'Indian mobile numbers must start with 6, 7, 8, or 9.' };
       }
-      const blockedDummy = ['1234567890', '0123456789', '9876543210', '6789012345', '7890123456', '8901234567'];
-      if (blockedDummy.includes(digits)) {
-        return { ok: false, error: 'Invalid or dummy mobile number. Enter your real mobile number.' };
+      if (/^(\d)\1{9}$/.test(cleaned)) {
+        return { ok: false, error: 'Fake repeated-digit numbers (e.g. 9999999999) are not allowed.' };
+      }
+      const blockedSequential = [
+        '9876543210',
+        '6789012345',
+        '7890123456',
+        '8901234567',
+        '8765432109',
+        '7654321098',
+        '6543210987',
+        '1234567890',
+        '0123456789',
+      ];
+      if (blockedSequential.includes(cleaned)) {
+        return { ok: false, error: 'Sequential dummy numbers are not allowed. Enter your real mobile number.' };
       }
 
-      if (code === '+91') {
-        if (!/^[6-9]\d{9}$/.test(digits)) {
-          return { ok: false, error: 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.' };
-        }
-      } else {
-        const totalLen = code.replace('+', '').length + digits.length;
-        if (digits.length < 7 || digits.length > 13 || totalLen > 15 || digits.startsWith('0')) {
-          return { ok: false, error: 'Enter a valid international mobile number without a leading 0.' };
-        }
-      }
-
-      return { ok: true, e164: `${code}${digits}`, display: `${code} ${digits}` };
+      return { ok: true, display: `${code} ${cleaned}` };
     }
 
-    function mapFirebaseAuthError(err) {
-      const code = err && err.code ? err.code : '';
-      switch (code) {
-        case 'auth/invalid-phone-number':
-          return 'Invalid mobile number. Please check the digits and country code.';
-        case 'auth/missing-phone-number':
-          return 'Please enter your mobile number.';
-        case 'auth/too-many-requests':
-          return 'Too many OTP requests from this device. Please wait a few minutes and try again.';
-        case 'auth/quota-exceeded':
-          return 'Daily SMS OTP quota exceeded. Please try again later.';
-        case 'auth/invalid-verification-code':
-          return 'Incorrect 6-digit OTP. Please check the SMS and try again.';
-        case 'auth/code-expired':
-          return 'This OTP has expired. Tap Resend OTP to get a new code.';
-        case 'auth/operation-not-allowed':
-          return 'Phone Sign-In is disabled in Firebase Console (enable Authentication → Phone).';
-        case 'auth/unauthorized-domain':
-          return 'This domain is not authorized in Firebase Console (Authentication → Authorized domains).';
-        case 'auth/captcha-check-failed':
-          return 'reCAPTCHA check failed. Please retry.';
-        case 'auth/network-request-failed':
-          return 'Network error. Please check your internet connection and try again.';
-        default:
-          return (err && err.message) ? err.message : 'OTP verification failed. Please try again.';
+    function getSavedAccountRecord() {
+      if (boundDeviceRecord && boundDeviceRecord.phone && boundDeviceRecord.pinHash) {
+        return boundDeviceRecord;
       }
+      if (state.savedAccount && state.savedAccount.phone && state.savedAccount.pinHash) {
+        return state.savedAccount;
+      }
+      return null;
     }
 
-    function resetRecaptcha() {
-      if (recaptchaVerifier) {
-        try { recaptchaVerifier.clear(); } catch {}
-        recaptchaVerifier = null;
-      }
-      const container = document.getElementById('recaptcha-container');
-      if (container) container.innerHTML = '';
-    }
-
-    async function sendRealSmsOtp(e164Phone) {
-      if (!firebaseAuth) {
-        throw new Error('Firebase Phone Auth is not configured. Add your Firebase Web config in FIREBASE_CONFIG at the top of the script to send real SMS OTPs.');
-      }
-      resetRecaptcha();
-      recaptchaVerifier = new RecaptchaVerifier(firebaseAuth, 'recaptcha-container', {
-        size: 'invisible',
-        'expired-callback': () => resetRecaptcha(),
+    function clearPinInputs() {
+      ['input-pin-create', 'input-pin-confirm', 'input-pin-unlock'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
       });
-      return signInWithPhoneNumber(firebaseAuth, e164Phone, recaptchaVerifier);
     }
 
-    function startOtpCountdown() {
-      clearInterval(otpTimerInterval);
-      otpSecondsLeft = 30;
-      const btn = document.getElementById('btn-resend-otp');
-      btn.disabled = true;
-      btn.textContent = `Resend in ${otpSecondsLeft}s`;
-      otpTimerInterval = setInterval(() => {
-        otpSecondsLeft--;
-        if (otpSecondsLeft <= 0) {
-          clearInterval(otpTimerInterval);
-          btn.disabled = false;
-          btn.textContent = 'Resend OTP';
-        } else {
-          btn.textContent = `Resend in ${otpSecondsLeft}s`;
-        }
-      }, 1000);
+    function resetLoginStepsToPhone() {
+      pendingPinHash = '';
+      isReturningPinFlow = false;
+      clearPinInputs();
+      document.getElementById('phone-error').classList.add('hidden');
+      document.getElementById('consent-error').classList.add('hidden');
+      document.getElementById('pin-error').classList.add('hidden');
+      document.getElementById('profile-error').classList.add('hidden');
+      document.getElementById('login-step-phone').classList.remove('hidden');
+      document.getElementById('login-step-pin').classList.add('hidden');
+      document.getElementById('login-step-profile').classList.add('hidden');
+      document.getElementById('login-title').innerHTML = `Welcome to <span data-app-name>${escapeHtml(APP_NAME)}</span>`;
+      document.getElementById('login-subtitle').textContent = 'Sign in with your mobile number & personal 4-digit PIN.';
     }
 
     document.getElementById('input-phone-number').addEventListener('input', (e) => {
-      const code = document.getElementById('input-phone-code').value.trim();
-      const maxLen = code === '+91' ? 10 : 13;
-      e.target.value = e.target.value.replace(/\D/g, '').slice(0, maxLen);
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
     });
-    document.getElementById('input-otp').addEventListener('input', (e) => {
-      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+
+    ['input-pin-create', 'input-pin-confirm', 'input-pin-unlock'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+      });
     });
 
     document.getElementById('btn-login-privacy').addEventListener('click', showPrivacyPolicyModal);
     document.getElementById('btn-login-terms').addEventListener('click', showTermsOfServiceModal);
 
-    document.getElementById('btn-send-otp').addEventListener('click', async () => {
-      const btn = document.getElementById('btn-send-otp');
+    // Step 1: Phone + Legal Consent -> Continue
+    document.getElementById('btn-phone-continue').addEventListener('click', () => {
       const code = document.getElementById('input-phone-code').value.trim() || '+91';
       const rawNum = document.getElementById('input-phone-number').value;
       const consented = document.getElementById('input-legal-consent').checked;
       const errEl = document.getElementById('phone-error');
       const consentErr = document.getElementById('consent-error');
 
-      const valid = validateMobileNumber(code, rawNum);
+      const valid = validateIndianMobileNumber(code, rawNum);
       if (!valid.ok) {
         errEl.textContent = valid.error;
         errEl.classList.remove('hidden');
@@ -1914,8 +1856,10 @@
         return;
       }
 
-      if (boundDeviceRecord && boundDeviceRecord.phone && boundDeviceRecord.phone !== valid.display) {
-        errEl.textContent = `This device is already bound to ${boundDeviceRecord.phone}. Account sharing across multiple people is not allowed.`;
+      const existing = getSavedAccountRecord();
+      const boundPhone = (boundDeviceRecord && boundDeviceRecord.phone) || (existing && existing.phone) || '';
+      if (boundPhone && boundPhone !== valid.display) {
+        errEl.textContent = `This device is already bound to ${boundPhone}. Account sharing across multiple people is not allowed.`;
         errEl.classList.remove('hidden');
         triggerHaptic('error');
         return;
@@ -1925,103 +1869,113 @@
       if (!consented) {
         consentErr.textContent = 'You must agree to the Privacy Policy and Terms of Service to continue.';
         consentErr.classList.remove('hidden');
+        triggerHaptic('error');
         return;
       }
       consentErr.classList.add('hidden');
 
-      btn.disabled = true;
-      btn.textContent = 'Sending SMS OTP...';
-      try {
-        otpConfirmationResult = await sendRealSmsOtp(valid.e164);
-        pendingPhone = valid.display;
-        pendingPhoneE164 = valid.e164;
-        document.getElementById('input-otp').value = '';
-        document.getElementById('otp-error').classList.add('hidden');
-        document.getElementById('login-step-phone').classList.add('hidden');
-        document.getElementById('login-step-otp').classList.remove('hidden');
-        document.getElementById('login-subtitle').textContent = `SMS OTP sent to ${pendingPhone}`;
-        startOtpCountdown();
-        triggerHaptic('success');
-        showToast(`SMS OTP sent to ${pendingPhone}`, 'success');
-      } catch (err) {
-        resetRecaptcha();
-        errEl.textContent = mapFirebaseAuthError(err);
-        errEl.classList.remove('hidden');
-        triggerHaptic('error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Send OTP';
+      pendingPhone = valid.display;
+      isReturningPinFlow = Boolean(existing && existing.phone === pendingPhone && existing.pinHash && existing.uniqueId);
+
+      clearPinInputs();
+      document.getElementById('pin-error').classList.add('hidden');
+      document.getElementById('login-step-phone').classList.add('hidden');
+      document.getElementById('login-step-pin').classList.remove('hidden');
+
+      if (isReturningPinFlow) {
+        document.getElementById('pin-mode-create').classList.add('hidden');
+        document.getElementById('pin-mode-unlock').classList.remove('hidden');
+        document.getElementById('login-title').textContent = 'Unlock Account';
+        document.getElementById('login-subtitle').textContent = `Account: ${pendingPhone}`;
+        document.getElementById('btn-submit-pin').textContent = 'Unlock Account';
+      } else {
+        document.getElementById('pin-mode-unlock').classList.add('hidden');
+        document.getElementById('pin-mode-create').classList.remove('hidden');
+        document.getElementById('login-title').textContent = 'Create Your 4-Digit PIN';
+        document.getElementById('login-subtitle').textContent = `Account: ${pendingPhone}`;
+        document.getElementById('btn-submit-pin').textContent = 'Set PIN & Continue';
       }
+      triggerHaptic('light');
     });
 
-    document.getElementById('btn-change-phone').addEventListener('click', () => {
-      clearInterval(otpTimerInterval);
-      otpConfirmationResult = null;
-      resetRecaptcha();
-      document.getElementById('login-step-otp').classList.add('hidden');
-      document.getElementById('login-step-phone').classList.remove('hidden');
-      document.getElementById('login-subtitle').textContent = 'Sign in with your phone number to get your permanent QR & ID.';
-    });
+    document.getElementById('btn-change-phone').addEventListener('click', resetLoginStepsToPhone);
 
-    document.getElementById('btn-resend-otp').addEventListener('click', async () => {
-      if (!pendingPhoneE164) return;
-      const btn = document.getElementById('btn-resend-otp');
-      const errEl = document.getElementById('otp-error');
-      btn.disabled = true;
-      btn.textContent = 'Sending...';
-      try {
-        otpConfirmationResult = await sendRealSmsOtp(pendingPhoneE164);
-        errEl.classList.add('hidden');
-        startOtpCountdown();
-        showToast(`New SMS OTP sent to ${pendingPhone}`, 'success');
-      } catch (err) {
-        resetRecaptcha();
-        errEl.textContent = mapFirebaseAuthError(err);
-        errEl.classList.remove('hidden');
-        btn.disabled = false;
-        btn.textContent = 'Resend OTP';
-      }
-    });
-
-    document.getElementById('btn-verify-otp').addEventListener('click', async () => {
-      const btn = document.getElementById('btn-verify-otp');
-      const otp = document.getElementById('input-otp').value.replace(/\D/g, '');
-      const errEl = document.getElementById('otp-error');
-
-      if (!/^\d{6}$/.test(otp)) {
-        errEl.textContent = 'Enter the 6-digit numeric OTP sent to your phone.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      if (!otpConfirmationResult) {
-        errEl.textContent = 'OTP session expired. Please request a new OTP.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
+    // Step 2: 4-Digit PIN Submit (Create or Unlock)
+    document.getElementById('btn-submit-pin').addEventListener('click', async () => {
+      const errEl = document.getElementById('pin-error');
       errEl.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = 'Verifying...';
-      try {
-        await otpConfirmationResult.confirm(otp);
-        clearInterval(otpTimerInterval);
-        otpConfirmationResult = null;
-        resetRecaptcha();
+
+      if (isReturningPinFlow) {
+        const enteredPin = document.getElementById('input-pin-unlock').value.trim();
+        document.getElementById('input-pin-unlock').value = '';
+        if (!/^\d{4}$/.test(enteredPin)) {
+          errEl.textContent = 'Please enter your exact 4-digit numeric PIN.';
+          errEl.classList.remove('hidden');
+          triggerHaptic('error');
+          return;
+        }
+        const existing = getSavedAccountRecord();
+        if (!existing || !existing.pinHash) {
+          errEl.textContent = 'Saved account not found. Please go back and try again.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const computedHash = await hashUserPin(pendingPhone, enteredPin);
+        if (computedHash !== existing.pinHash) {
+          errEl.textContent = 'Incorrect 4-digit PIN. Please try again.';
+          errEl.classList.remove('hidden');
+          triggerHaptic('error');
+          return;
+        }
+
+        // Returning user verified — restore profile directly and skip Step 3
+        state.user = {
+          phone: existing.phone,
+          firstName: existing.firstName,
+          lastName: existing.lastName,
+          uniqueId: existing.uniqueId,
+          consentedAt: existing.consentedAt || Date.now(),
+          nameLastChangedAt: existing.nameLastChangedAt || Date.now(),
+          deviceHash: currentDeviceHash,
+          pinHash: existing.pinHash,
+        };
+        state.savedAccount = { ...state.user };
+        boundDeviceRecord = { ...state.user, boundAt: existing.boundAt || Date.now() };
+        await idbPut(IDB_META_STORE, 'device_binding', boundDeviceRecord).catch(() => {});
+        saveState();
+        claimActiveSession();
         triggerHaptic('success');
-        document.getElementById('login-step-otp').classList.add('hidden');
+        initMainApp();
+        showScreen('screen-main');
+        showToast(`Welcome back, ${state.user.firstName}!`, 'success');
+      } else {
+        const pin1 = document.getElementById('input-pin-create').value.trim();
+        const pin2 = document.getElementById('input-pin-confirm').value.trim();
+        if (!/^\d{4}$/.test(pin1) || !/^\d{4}$/.test(pin2)) {
+          errEl.textContent = 'PIN must be exactly 4 numeric digits (0–9).';
+          errEl.classList.remove('hidden');
+          triggerHaptic('error');
+          return;
+        }
+        if (pin1 !== pin2) {
+          errEl.textContent = 'PINs do not match. Please enter the same 4-digit PIN in both fields.';
+          errEl.classList.remove('hidden');
+          clearPinInputs();
+          triggerHaptic('error');
+          return;
+        }
+
+        pendingPinHash = await hashUserPin(pendingPhone, pin1);
+        clearPinInputs();
+        triggerHaptic('success');
+        document.getElementById('login-step-pin').classList.add('hidden');
         document.getElementById('login-step-profile').classList.remove('hidden');
         document.getElementById('login-title').textContent = 'Set Up Your Profile';
         document.getElementById('login-subtitle').textContent = 'Enter your real name as it should appear to interviewers.';
-      } catch (err) {
-        errEl.textContent = mapFirebaseAuthError(err);
-        errEl.classList.remove('hidden');
-        triggerHaptic('error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Verify & Continue';
       }
     });
 
+    // Step 3: Profile Setup (New Account)
     document.getElementById('btn-save-profile').addEventListener('click', async () => {
       const firstName = document.getElementById('input-profile-first').value.trim();
       const lastName = document.getElementById('input-profile-last').value.trim();
@@ -2031,29 +1985,37 @@
         errEl.classList.remove('hidden');
         return;
       }
+      if (!pendingPinHash) {
+        errEl.textContent = 'PIN session expired. Please start again.';
+        errEl.classList.remove('hidden');
+        return;
+      }
       errEl.classList.add('hidden');
 
-      const binding = {
-        deviceHash: currentDeviceHash,
-        phone: pendingPhone,
-        boundAt: Date.now(),
-      };
-      await idbPut(IDB_META_STORE, 'device_binding', binding).catch(() => {});
-      boundDeviceRecord = binding;
-
-      state.user = {
+      const now = Date.now();
+      const newUser = {
         phone: pendingPhone,
         firstName,
         lastName,
         uniqueId: generateUniqueId(8),
-        consentedAt: Date.now(),
-        nameLastChangedAt: Date.now(),
+        consentedAt: now,
+        nameLastChangedAt: now,
         deviceHash: currentDeviceHash,
+        pinHash: pendingPinHash,
       };
+      pendingPinHash = '';
+
+      const binding = { ...newUser, boundAt: now };
+      await idbPut(IDB_META_STORE, 'device_binding', binding).catch(() => {});
+      boundDeviceRecord = binding;
+
+      state.user = newUser;
+      state.savedAccount = { ...newUser };
       saveState();
       claimActiveSession();
       initMainApp();
       showScreen('screen-main');
+      triggerHaptic('success');
       showToast(`Welcome, ${firstName}! Your ID is ${state.user.uniqueId}`, 'success');
     });
 
@@ -2387,7 +2349,6 @@
     async function validatePdfMagicBytes(file) {
       const header = await file.slice(0, 5).arrayBuffer();
       const bytes = new Uint8Array(header);
-      // %PDF- -> 0x25 0x50 0x44 0x46 0x2D
       return bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46 && bytes[4] === 0x2D;
     }
 
@@ -2406,14 +2367,12 @@
         if (uploadCancelled) throw new Error('CANCELLED');
         const page = await pdf.getPage(i);
 
-        // (a) Real hyperlink annotations
         const annots = await page.getAnnotations();
         for (const a of annots) {
           if (a.url) addCandidate(a.url);
           if (a.unsafeUrl) addCandidate(a.unsafeUrl);
         }
 
-        // (b) Plain-text URLs & emails
         const textContent = await page.getTextContent();
         const text = textContent.items.map((it) => it.str).join(' ');
         const urlRegex = /(?:https?:\/\/|www\.)[^\s<>"')]+|(?:github\.com|linkedin\.com|behance\.net|dribbble\.com|x\.com|twitter\.com|medium\.com|notion\.site|vercel\.app|netlify\.app)\/[^\s<>"')]+/gi;
@@ -2830,7 +2789,7 @@ BT
 /F1 24 Tf 50 720 Td (AARAV SHARMA) Tj
 /F1 12 Tf 0 -28 Td (Senior Full-Stack & Mobile Engineer  |  Hyderabad, India) Tj
 0 -30 Td (SUMMARY: 6+ years building Android, iOS, and TypeScript apps.) Tj
-0 -24 Td (SKILLS: React Native, TypeScript, Node.js, Firebase, SQL.) Tj
+0 -24 Td (SKILLS: React Native, TypeScript, Node.js, SQL, PWA.) Tj
 0 -24 Td (LINKS: Tap the clickable link bar above to visit GitHub & Portfolio.) Tj
 ET
 endstream endobj
@@ -2983,7 +2942,6 @@ startxref
       document.getElementById('viewer-resume-title').textContent = candidate.title;
       document.getElementById('viewer-updated-date').textContent = `Updated on ${formatDate(candidate.updatedAt)}`;
 
-      // Render clickable links bar
       const linksBar = document.getElementById('viewer-links-bar');
       const activeLinks = (candidate.links || []).filter((l) => l.included !== false);
       if (activeLinks.length > 0) {
@@ -3145,7 +3103,7 @@ startxref
     });
 
     /* =====================================================================
-     * SETTINGS SCREEN (IDENTITY LOCK, THEME, INSTALL, LOGOUT, DELETE)
+     * SETTINGS SCREEN (IDENTITY LOCK, THEME, INSTALL, LOGOUT, PIN DELETE)
      * ===================================================================== */
     function openSettingsScreen() {
       if (!state.user) return;
@@ -3186,7 +3144,7 @@ startxref
       document.getElementById('screen-settings').classList.add('hidden');
     });
 
-    document.getElementById('btn-settings-save-profile').addEventListener('click', () => {
+    document.getElementById('btn-settings-save-profile').addEventListener('click', async () => {
       if (!state.user) return;
       const f = document.getElementById('settings-first-name').value.trim();
       const l = document.getElementById('settings-last-name').value.trim();
@@ -3197,6 +3155,9 @@ startxref
       state.user.firstName = f;
       state.user.lastName = l;
       state.user.nameLastChangedAt = Date.now();
+      state.savedAccount = { ...state.user };
+      boundDeviceRecord = { ...state.user, boundAt: (boundDeviceRecord && boundDeviceRecord.boundAt) || Date.now() };
+      await idbPut(IDB_META_STORE, 'device_binding', boundDeviceRecord).catch(() => {});
       saveState();
       openSettingsScreen();
       renderMyQrCard();
@@ -3215,24 +3176,22 @@ startxref
     document.getElementById('btn-logout').addEventListener('click', () => {
       openModal(`
         <h3 class="text-base font-bold mb-2">Log Out?</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Your locally saved resumes and device binding remain on this device.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Your resumes, profile, and 4-digit PIN remain safely stored on this device for quick unlock.</p>
         <div class="flex justify-end gap-2">
           <button id="modal-cancel" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Cancel</button>
           <button id="modal-confirm-logout" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold">Log Out</button>
         </div>
       `);
       document.getElementById('modal-cancel').onclick = closeModal;
-      document.getElementById('modal-confirm-logout').onclick = async () => {
-        if (firebaseAuth) {
-          await signOut(firebaseAuth).catch(() => {});
+      document.getElementById('modal-confirm-logout').onclick = () => {
+        if (state.user) {
+          state.savedAccount = { ...state.user };
         }
-        closeModal();
-        document.getElementById('screen-settings').classList.add('hidden');
         state.user = null;
         saveState();
-        document.getElementById('login-step-phone').classList.remove('hidden');
-        document.getElementById('login-step-otp').classList.add('hidden');
-        document.getElementById('login-step-profile').classList.add('hidden');
+        closeModal();
+        document.getElementById('screen-settings').classList.add('hidden');
+        resetLoginStepsToPhone();
         showScreen('screen-login');
         showToast('Logged out', 'info');
       };
@@ -3240,90 +3199,67 @@ startxref
 
     document.getElementById('btn-delete-account').addEventListener('click', () => {
       if (!state.user) return;
-      deleteOtpConfirmation = null;
-      const phoneDisplay = state.user.phone || '';
-      const phoneE164 = phoneDisplay.replace(/\s+/g, '');
-
       openModal(`
         <h3 class="text-base font-bold text-rose-600 mb-2">Delete Account &amp; All Data</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">To permanently delete your profile, ID, device binding, and all stored PDFs, verify via SMS OTP sent to <strong>${escapeHtml(phoneDisplay)}</strong>.</p>
-        <button id="btn-del-send-otp" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold mb-3">Send Verification SMS OTP</button>
-        <div id="del-otp-step" class="hidden space-y-2.5 mb-3">
-          <input id="modal-del-otp" type="tel" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center font-mono font-bold tracking-widest" />
-        </div>
-        <p id="del-otp-error" class="hidden text-[11px] text-rose-500 font-semibold mb-3"></p>
-        <div class="flex justify-end gap-2">
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Enter your <strong>4-Digit PIN</strong> to permanently delete your profile, ID, device binding, and all stored PDFs.</p>
+        <input id="modal-del-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-xl font-mono font-bold tracking-[0.5em] mb-2" />
+        <p id="del-pin-error" class="hidden text-[11px] text-rose-500 font-semibold mb-3"></p>
+        <div class="flex justify-end gap-2 mt-2">
           <button id="modal-cancel" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Cancel</button>
-          <button id="modal-confirm-del-acc" disabled class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold disabled:opacity-40">Delete Everything</button>
+          <button id="modal-confirm-del-acc" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Delete Everything</button>
         </div>
       `);
 
-      const sendBtn = document.getElementById('btn-del-send-otp');
+      const pinInput = document.getElementById('modal-del-pin');
+      const errEl = document.getElementById('del-pin-error');
       const confirmBtn = document.getElementById('modal-confirm-del-acc');
-      const errEl = document.getElementById('del-otp-error');
+
+      pinInput.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+      });
 
       document.getElementById('modal-cancel').onclick = closeModal;
 
-      sendBtn.onclick = async () => {
-        errEl.classList.add('hidden');
-        sendBtn.disabled = true;
-        sendBtn.textContent = 'Sending SMS OTP...';
-        try {
-          deleteOtpConfirmation = await sendRealSmsOtp(phoneE164);
-          document.getElementById('del-otp-step').classList.remove('hidden');
-          confirmBtn.disabled = false;
-          sendBtn.textContent = 'Resend SMS OTP';
-          sendBtn.disabled = false;
-          showToast(`Verification OTP sent to ${phoneDisplay}`, 'info');
-        } catch (err) {
-          resetRecaptcha();
-          errEl.textContent = mapFirebaseAuthError(err);
-          errEl.classList.remove('hidden');
-          sendBtn.disabled = false;
-          sendBtn.textContent = 'Send Verification SMS OTP';
-        }
-      };
-
       confirmBtn.onclick = async () => {
-        const code = document.getElementById('modal-del-otp').value.replace(/\D/g, '');
-        if (!/^\d{6}$/.test(code) || !deleteOtpConfirmation) {
-          errEl.textContent = 'Enter the 6-digit SMS OTP to confirm deletion.';
+        const enteredPin = pinInput.value.trim();
+        pinInput.value = '';
+        if (!/^\d{4}$/.test(enteredPin)) {
+          errEl.textContent = 'Enter your exact 4-digit PIN to confirm deletion.';
           errEl.classList.remove('hidden');
+          triggerHaptic('error');
           return;
         }
+        const expectedHash = state.user.pinHash || (boundDeviceRecord && boundDeviceRecord.pinHash);
+        const computedHash = await hashUserPin(state.user.phone, enteredPin);
+        if (!expectedHash || computedHash !== expectedHash) {
+          errEl.textContent = 'Incorrect 4-digit PIN. Account was not deleted.';
+          errEl.classList.remove('hidden');
+          triggerHaptic('error');
+          return;
+        }
+
         confirmBtn.disabled = true;
         confirmBtn.textContent = 'Deleting...';
-        try {
-          const cred = await deleteOtpConfirmation.confirm(code);
-          if (cred && cred.user) {
-            await deleteUser(cred.user).catch(() => {});
-          }
-          await idbClearAll().catch(() => {});
-          boundDeviceRecord = null;
-          localStorage.removeItem(STORAGE_KEY);
-          state = {
-            onboarded: true,
-            theme: state.theme,
-            user: null,
-            subscription: { expiresAt: 0, unlockedExtraSlots: 0, usedUtrs: [], paymentHistory: [] },
-            resumes: [],
-            recentIds: [],
-            reports: [],
-          };
-          saveState();
-          closeModal();
-          document.getElementById('screen-settings').classList.add('hidden');
-          document.getElementById('login-step-phone').classList.remove('hidden');
-          document.getElementById('login-step-otp').classList.add('hidden');
-          document.getElementById('login-step-profile').classList.add('hidden');
-          showScreen('screen-login');
-          showToast('Account, device binding & all data deleted.', 'success');
-        } catch (err) {
-          errEl.textContent = mapFirebaseAuthError(err);
-          errEl.classList.remove('hidden');
-          confirmBtn.disabled = false;
-          confirmBtn.textContent = 'Delete Everything';
-        }
+        await idbClearAll().catch(() => {});
+        boundDeviceRecord = null;
+        localStorage.removeItem(STORAGE_KEY);
+        state = {
+          onboarded: true,
+          theme: state.theme,
+          user: null,
+          savedAccount: null,
+          subscription: { expiresAt: 0, unlockedExtraSlots: 0, usedUtrs: [], paymentHistory: [] },
+          resumes: [],
+          recentIds: [],
+          reports: [],
+        };
+        saveState();
+        closeModal();
+        document.getElementById('screen-settings').classList.add('hidden');
+        resetLoginStepsToPhone();
+        showScreen('screen-login');
+        triggerHaptic('success');
+        showToast('Account, PIN, device binding & all data deleted.', 'success');
       };
     });
 
@@ -3355,8 +3291,6 @@ startxref
     }
 
     async function bootstrap() {
-      initMobileAppManifest();
-      initFirebaseAuth();
       loadState();
       applyTheme(state.theme || 'light');
       updateOnlineStatus();
@@ -3368,15 +3302,11 @@ startxref
       if (state.user && state.user.deviceHash && state.user.deviceHash !== currentDeviceHash) {
         state.user = null;
         saveState();
-        showToast('New device detected. Please re-authenticate via OTP.', 'error');
+        showToast('New device detected. Please re-authenticate with PIN.', 'error');
       } else if (state.user) {
         claimActiveSession();
         if (!boundDeviceRecord && state.user.phone) {
-          boundDeviceRecord = {
-            deviceHash: currentDeviceHash,
-            phone: state.user.phone,
-            boundAt: Date.now(),
-          };
+          boundDeviceRecord = { ...state.user, boundAt: Date.now() };
           await idbPut(IDB_META_STORE, 'device_binding', boundDeviceRecord).catch(() => {});
         }
       }
@@ -3410,6 +3340,11 @@ startxref
     }
 
     bootstrap();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
   </script>
 </body>
 </html>
