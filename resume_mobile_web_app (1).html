@@ -7,7 +7,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Resume" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#4f46e5" />
+  <link id="app-manifest-link" rel="manifest" href="" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Ctext x='90' y='118' font-family='Inter,Arial,sans-serif' font-size='96' font-weight='800' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Ctext x='90' y='118' font-family='Inter,Arial,sans-serif' font-size='96' font-weight='800' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E" />
   <title>Resume — Paperless Resume Sharing</title>
 
   <!-- Google Font: Inter -->
@@ -49,7 +53,11 @@
 
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body { font-family: 'Inter', system-ui, sans-serif; overscroll-behavior-y: none; }
+    body { font-family: 'Inter', system-ui, sans-serif; overscroll-behavior-y: none; overscroll-behavior-x: none; -webkit-touch-callout: none; }
+    button, nav, header { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+    @media (max-width: 767px) {
+      input, textarea, select { font-size: 16px !important; }
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -75,7 +83,7 @@
     </div>
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="pointer-events-none fixed md:absolute top-4 left-4 right-4 z-[100] flex flex-col items-center gap-2"></div>
+    <div id="toast-container" class="pointer-events-none fixed md:absolute top-4 left-4 right-4 z-[100] flex flex-col items-center gap-2 safe-top"></div>
 
     <!-- ==================== SCREEN: SPLASH ==================== -->
     <section id="screen-splash" class="absolute inset-0 z-40 bg-brand-600 text-white flex flex-col items-center justify-center p-8 transition-opacity duration-300">
@@ -440,7 +448,7 @@
     <!-- ==================== SCREEN: RESUME VIEWER OVERLAY ==================== -->
     <section id="screen-viewer" class="hidden absolute inset-0 z-30 bg-white dark:bg-slate-900 flex flex-col">
       <!-- Prominent Account Owner Verification Strip (Anti-Sharing Protection) -->
-      <div class="px-4 py-1.5 bg-brand-600 text-white flex items-center justify-between gap-2 text-[11px]">
+      <div class="px-4 pb-1.5 safe-top bg-brand-600 text-white flex items-center justify-between gap-2 text-[11px]">
         <div class="flex items-center gap-1.5 min-w-0">
           <svg class="w-3.5 h-3.5 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           <span class="truncate">Account Owner: <strong id="viewer-owner-banner-name">Candidate Name</strong></span>
@@ -494,7 +502,7 @@
 
     <!-- ==================== SCREEN: SETTINGS OVERLAY ==================== -->
     <section id="screen-settings" class="hidden absolute inset-0 z-30 bg-white dark:bg-slate-900 flex flex-col">
-      <div class="px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3">
+      <div class="px-4 pb-3.5 safe-top border-b border-slate-100 dark:border-slate-800 flex items-center gap-3">
         <button id="btn-settings-close" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
@@ -546,6 +554,10 @@
 
         <!-- Legal & Info -->
         <div class="rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 divide-y divide-slate-200 dark:divide-slate-700 overflow-hidden">
+          <button id="btn-install-app" class="w-full px-4 py-3.5 text-left text-sm font-semibold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 text-brand-600 dark:text-brand-400">
+            <span>Install App on Android / iOS</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-lg bg-brand-100 dark:bg-brand-900/40">Install</span>
+          </button>
           <button id="btn-open-privacy" class="w-full px-4 py-3.5 text-left text-sm font-semibold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800">
             <span>Privacy Policy</span>
             <span class="text-slate-400">&rsaquo;</span>
@@ -556,7 +568,7 @@
           </button>
           <div id="settings-version-row" class="px-4 py-3.5 text-sm flex items-center justify-between text-slate-500">
             <span>App Version (Android &amp; iOS)</span>
-            <span id="settings-version" class="font-mono text-xs font-semibold">v1.1.0</span>
+            <span id="settings-version" class="font-mono text-xs font-semibold">v1.2.0</span>
           </div>
         </div>
 
@@ -607,7 +619,7 @@
 
       const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
       const ID_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // Unambiguous 32-char alphabet
-      const APP_VERSION = 'v1.1.0';
+      const APP_VERSION = 'v1.2.0';
       const DEMO_OTP = '123456';
       const DEMO_ID = 'DEMO2026';
       const REPORT_COOLDOWN_MS = 60 * 1000;
@@ -617,6 +629,131 @@
       const IDB_VERSION = 2;
       const IDB_PDF_STORE = 'pdfs';
       const IDB_META_STORE = 'meta';
+
+      // Platform detection for Android & iOS native behaviors
+      const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const IS_ANDROID = /Android/i.test(navigator.userAgent);
+      const IS_STANDALONE = window.matchMedia('(display-mode: standalone)').matches ||
+        Boolean(window.navigator.standalone);
+      let deferredInstallPrompt = null;
+      let wakeLockSentinel = null;
+      let pinchStartDist = 0;
+      let pinchStartScale = 1.0;
+
+      function triggerHaptic(kind = 'light') {
+        if (!navigator.vibrate) return;
+        try {
+          const patterns = { light: 10, medium: 22, success: [14, 30, 18], error: [35, 35, 35] };
+          navigator.vibrate(patterns[kind] || 10);
+        } catch {}
+      }
+
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        try {
+          if (!wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+          }
+        } catch {}
+      }
+
+      async function releaseWakeLock() {
+        if (!wakeLockSentinel) return;
+        try {
+          await wakeLockSentinel.release();
+        } catch {}
+        wakeLockSentinel = null;
+      }
+
+      function initMobileAppManifest() {
+        try {
+          const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#4f46e5"/><text x="256" y="336" font-family="Inter,Arial,sans-serif" font-size="280" font-weight="800" fill="white" text-anchor="middle">R</text></svg>`;
+          const iconDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
+          const manifest = {
+            name: `${APP_NAME} — Paperless Resume Sharing`,
+            short_name: APP_NAME,
+            start_url: '.',
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#4f46e5',
+            theme_color: '#4f46e5',
+            icons: [
+              { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+              { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' },
+            ],
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const link = document.getElementById('app-manifest-link');
+          if (link) link.href = URL.createObjectURL(blob);
+        } catch {}
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      function openInstallGuideModal() {
+        if (IS_STANDALONE) {
+          showToast(`${APP_NAME} is already running as an installed app.`, 'success');
+          return;
+        }
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
+          return;
+        }
+        const steps = IS_IOS
+          ? `
+            <ol class="list-decimal pl-4 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+              <li>Open this app in <strong>Safari</strong> on your iPhone or iPad.</li>
+              <li>Tap the <strong>Share</strong> icon (square with upward arrow) at the bottom bar.</li>
+              <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+              <li>Tap <strong>Add</strong> — ${APP_NAME} will launch full-screen like a native iOS app.</li>
+            </ol>
+          `
+          : `
+            <ol class="list-decimal pl-4 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+              <li>Open this app in <strong>Chrome</strong> on your Android phone.</li>
+              <li>Tap the <strong>&vellip; Menu</strong> icon in the top-right corner.</li>
+              <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+              <li>Confirm — ${APP_NAME} will appear on your home screen like a native Android app.</li>
+            </ol>
+          `;
+        openModal(`
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-base font-extrabold">Install ${APP_NAME} (${IS_IOS ? 'iOS' : 'Android'})</h3>
+            <button id="modal-close-x" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold">&times;</button>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Install directly to your home screen for full-screen offline QR access and fast resume viewing.</p>
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 mb-4">${steps}</div>
+          <button id="modal-ok" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Got It</button>
+        `);
+        document.getElementById('modal-close-x').onclick = closeModal;
+        document.getElementById('modal-ok').onclick = closeModal;
+      }
+
+      function pushOverlayHistory(name) {
+        try {
+          window.history.pushState({ overlay: name }, '');
+        } catch {}
+      }
+
+      window.addEventListener('popstate', () => {
+        const modalBackdrop = document.getElementById('modal-backdrop');
+        const viewerScreen = document.getElementById('screen-viewer');
+        const settingsScreen = document.getElementById('screen-settings');
+        if (modalBackdrop && !modalBackdrop.classList.contains('hidden')) {
+          closeModal();
+        } else if (viewerScreen && !viewerScreen.classList.contains('hidden')) {
+          viewerScreen.classList.add('hidden');
+          viewerState.pdfDoc = null;
+        } else if (settingsScreen && !settingsScreen.classList.contains('hidden')) {
+          settingsScreen.classList.add('hidden');
+        }
+      });
 
       // Configure PDF.js worker
       if (window.pdfjsLib) {
@@ -1271,14 +1408,17 @@
 
         const upiQuery = `pa=${encodeURIComponent(ADMIN_UPI_ID)}&pn=${encodeURIComponent(ADMIN_NAME)}&am=${planMeta.amount}&cu=INR&tn=${encodeURIComponent(planMeta.note)}`;
         const upiUrl = `upi://pay?${upiQuery}`;
-        const gpayUrl = `tez://upi/pay?${upiQuery}`;
+        const gpayUrl = IS_IOS ? `gpay://upi/pay?${upiQuery}` : `tez://upi/pay?${upiQuery}`;
         const phonePeUrl = `phonepe://pay?${upiQuery}`;
         const paytmUrl = `paytmmp://pay?${upiQuery}`;
 
         openModal(`
           <div class="flex items-center justify-between mb-2">
             <div>
-              <span class="px-2 py-0.5 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-[10px] font-extrabold uppercase">${planMeta.badge}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-[10px] font-extrabold uppercase">${planMeta.badge}</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 text-[9px] font-bold uppercase">${IS_IOS ? 'iOS' : IS_ANDROID ? 'Android' : 'Mobile'} UPI</span>
+              </div>
               <h3 class="text-base font-extrabold mt-1">${planMeta.title}</h3>
             </div>
             <button id="modal-close-x" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold">&times;</button>
@@ -1294,6 +1434,7 @@
             <div class="flex items-center justify-center gap-1.5 text-[11px]">
               <span class="font-mono font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(ADMIN_UPI_ID)}</span>
               <button id="btn-copy-upi-id" class="px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-[10px] font-bold">Copy</button>
+              <button id="btn-save-upi-qr" class="px-2 py-0.5 rounded-lg bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-[10px] font-bold">Save QR</button>
             </div>
             <a href="${escapeHtml(upiUrl)}" class="block w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
               Pay ₹${planMeta.amount} via UPI App
@@ -1303,6 +1444,7 @@
               <a href="${escapeHtml(phonePeUrl)}" class="py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200">PhonePe</a>
               <a href="${escapeHtml(paytmUrl)}" class="py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200">Paytm</a>
             </div>
+            ${IS_IOS ? `<p class="text-[10px] text-slate-400">On iOS, if a UPI button doesn't open, tap <strong>Save QR</strong> and scan from gallery in GPay/PhonePe/Paytm.</p>` : ''}
           </div>
 
           <!-- Step 2: 12-Digit UTR Verification -->
@@ -1347,7 +1489,26 @@
         }
 
         document.getElementById('modal-close-x').onclick = closeModal;
-        document.getElementById('btn-copy-upi-id').onclick = () => copyToClipboard(ADMIN_UPI_ID);
+        document.getElementById('btn-copy-upi-id').onclick = () => {
+          triggerHaptic('light');
+          copyToClipboard(ADMIN_UPI_ID);
+        };
+        document.getElementById('btn-save-upi-qr').onclick = () => {
+          triggerHaptic('light');
+          try {
+            const c = document.querySelector('#upi-qr-box canvas');
+            const img = document.querySelector('#upi-qr-box img');
+            const src = c ? c.toDataURL('image/png') : (img ? img.src : '');
+            if (!src) throw new Error('QR not ready');
+            const a = document.createElement('a');
+            a.download = `${APP_NAME}-UPI-${planMeta.amount}.png`;
+            a.href = src;
+            a.click();
+            showToast('UPI QR saved! Scan from gallery in your UPI app.', 'success');
+          } catch {
+            showToast('Copy the UPI ID above to pay.', 'info');
+          }
+        };
         document.getElementById('btn-toggle-act-code').onclick = () => {
           document.getElementById('act-code-section').classList.toggle('hidden');
         };
@@ -1372,6 +1533,7 @@
           saveState();
           closeModal();
           refreshAllSubscriptionUI();
+          triggerHaptic('success');
           showToast(`${planMeta.title} activated!`, 'success');
         };
 
@@ -1638,6 +1800,9 @@
         const backdrop = document.getElementById('modal-backdrop');
         const card = document.getElementById('modal-card');
         card.innerHTML = html;
+        if (backdrop.classList.contains('hidden')) {
+          pushOverlayHistory('modal');
+        }
         backdrop.classList.remove('hidden');
       }
 
@@ -1677,7 +1842,9 @@
       }
 
       function switchTab(tabName) {
+        triggerHaptic('light');
         stopQrScanner();
+        if (tabName !== 'share') releaseWakeLock();
         ['resumes', 'upload', 'share'].forEach((t) => {
           document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
         });
@@ -2421,16 +2588,19 @@
       document.getElementById('btn-qr-activate-sub').addEventListener('click', () => openPaymentModal('SUB_49'));
 
       document.getElementById('btn-max-brightness').addEventListener('click', () => {
+        triggerHaptic('medium');
         maxBrightnessOn = !maxBrightnessOn;
         const card = document.getElementById('qr-card-container');
         const label = document.getElementById('max-brightness-label');
         if (maxBrightnessOn) {
           card.style.filter = 'brightness(1.25) contrast(1.08)';
           label.textContent = 'Brightness: MAX';
-          showToast('QR card contrast boosted for scanning', 'info');
+          requestWakeLock();
+          showToast('QR contrast boosted & screen kept awake', 'info');
         } else {
           card.style.filter = '';
           label.textContent = 'Max Brightness';
+          releaseWakeLock();
         }
       });
 
@@ -2728,6 +2898,9 @@
 
       async function openResumeViewer(payload) {
         const screen = document.getElementById('screen-viewer');
+        if (screen.classList.contains('hidden')) {
+          pushOverlayHistory('viewer');
+        }
         screen.classList.remove('hidden');
 
         // Prominent Owner Verification Strip + Header
@@ -2810,8 +2983,42 @@
         renderViewerPages();
       });
 
+      // Touch pinch-to-zoom for Android & iOS PDF viewing
+      const viewerContainerEl = document.getElementById('viewer-canvas-container');
+      viewerContainerEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2 && viewerState.pdfDoc) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchStartDist = Math.hypot(dx, dy);
+          pinchStartScale = viewerState.scale;
+        }
+      }, { passive: true });
+      viewerContainerEl.addEventListener('touchend', (e) => {
+        if (pinchStartDist > 0 && e.touches.length < 2) {
+          pinchStartDist = 0;
+        }
+      }, { passive: true });
+      viewerContainerEl.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchStartDist > 0 && viewerState.pdfDoc) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          const ratio = dist / pinchStartDist;
+          if (Math.abs(ratio - 1) > 0.14) {
+            viewerState.scale = Math.min(
+              Math.max(pinchStartScale * ratio, viewerState.baseScale * 0.5),
+              viewerState.baseScale * 3
+            );
+            pinchStartDist = dist;
+            pinchStartScale = viewerState.scale;
+            renderViewerPages();
+          }
+        }
+      }, { passive: true });
+
       document.getElementById('btn-viewer-download').addEventListener('click', () => {
         if (!viewerState.currentBlob) return;
+        triggerHaptic('light');
         const url = URL.createObjectURL(viewerState.currentBlob);
         const a = document.createElement('a');
         a.href = url;
@@ -2823,10 +3030,15 @@
 
       document.getElementById('btn-viewer-share').addEventListener('click', async () => {
         if (!viewerState.targetId) return;
+        triggerHaptic('light');
         const url = getShareUrl(viewerState.targetId);
         if (navigator.share) {
           try {
-            await navigator.share({ title: `${APP_NAME} — ${viewerState.targetId}`, url });
+            await navigator.share({
+              title: `${APP_NAME} — ${viewerState.targetId}`,
+              text: `View this resume on ${APP_NAME} (ID: ${viewerState.targetId})`,
+              url,
+            });
             return;
           } catch {}
         }
@@ -2836,12 +3048,12 @@
       document.getElementById('btn-viewer-report').addEventListener('click', () => {
         const lastReport = state.reports[state.reports.length - 1];
         if (lastReport && Date.now() - lastReport.timestamp < REPORT_COOLDOWN_MS) {
-          showToast('Please wait a minute before submitting another report.', 'error');
+          showToast('Please wait a minute before submitting another report.', 'info');
           return;
         }
         openModal(`
           <h3 class="text-base font-bold mb-2">Report Resume</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Help keep ${APP_NAME} safe. Select a reason below:</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Help keep ${APP_NAME} safe. Why are you reporting this resume?</p>
           <select id="report-reason" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold mb-3">
             <option value="AccountSharing">Name Mismatch / Account Sharing</option>
             <option value="Spam">Spam or Advertising</option>
@@ -2908,8 +3120,15 @@
       }
 
       document.getElementById('btn-open-settings').addEventListener('click', () => {
+        triggerHaptic('light');
         populateSettingsScreen();
+        pushOverlayHistory('settings');
         document.getElementById('screen-settings').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-install-app').addEventListener('click', () => {
+        triggerHaptic('light');
+        openInstallGuideModal();
       });
 
       document.getElementById('btn-settings-close').addEventListener('click', () => {
@@ -3308,6 +3527,7 @@
       }
 
       async function bootstrap() {
+        initMobileAppManifest();
         loadState();
         applyTheme(state.theme || 'light');
         updateOnlineStatus();
