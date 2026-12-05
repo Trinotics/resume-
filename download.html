@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Download Resume App</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .card {
+      background: #1e293b;
+      padding: 32px 24px;
+      border-radius: 24px;
+      max-width: 360px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p { color: #94a3b8; font-size: 14px; margin: 0 0 24px; }
+    .qr-box {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 16px;
+      display: inline-block;
+      margin-bottom: 24px;
+    }
+    .qr-box img { display: block; width: 200px; height: 200px; }
+    .btn {
+      display: block;
+      background: #4f46e5;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 14px 20px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    .btn-secondary {
+      background: #334155;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .note { font-size: 12px; color: #64748b; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Resume App</h1>
+    <p>Scan the QR code or tap below to download the Android APK.</p>
+
+    <div class="qr-box">
+      <img
+        src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://github.com/Trinotics/resume-/releases/download/v1.0/Resume.apk"
+        alt="Download Resume APK QR Code"
+      />
+    </div>
+
+    <a class="btn" href="https://github.com/Trinotics/resume-/releases/download/v1.0/Resume.apk">
+      Download Android APK
+    </a>
+
+    <a class="btn btn-secondary" href="https://trinotics.github.io/resume-/">
+      Open Web App (iOS &amp; Browser)
+    </a>
+
+    <p class="note">Android: If prompted, tap "Allow from this source" to install.</p>
+  </div>
+</body>
+</html>
