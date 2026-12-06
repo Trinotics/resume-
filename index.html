@@ -131,8 +131,8 @@
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Mobile Number</label>
           <div class="flex gap-2">
-            <input id="input-phone-code" type="text" value="+91" maxlength="5" class="w-20 px-3 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
-            <input id="input-phone-number" type="tel" inputmode="numeric" placeholder="91234 56789" maxlength="12" class="flex-1 px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <input id="input-phone-code" type="text" value="+91" readonly tabindex="-1" aria-label="Country code +91" class="w-20 px-3 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-center font-semibold text-slate-600 dark:text-slate-300 cursor-not-allowed select-none focus:outline-none" />
+            <input id="input-phone-number" type="tel" inputmode="numeric" placeholder="98492 73615" maxlength="10" class="flex-1 px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
           </div>
           <p id="phone-error" class="hidden text-xs text-rose-500 font-medium mt-1.5"></p>
         </div>
@@ -145,12 +145,12 @@
             <button type="button" id="btn-login-privacy" class="text-brand-600 dark:text-brand-400 font-semibold underline">Privacy Policy</button>
             and
             <button type="button" id="btn-login-terms" class="text-brand-600 dark:text-brand-400 font-semibold underline">Terms of Service</button>,
-            including the <strong>Single-User License</strong> (no account sharing) and non-refundable digital plan policy.
+            including the <strong>Single-User License</strong> (no account sharing).
           </span>
         </label>
         <p id="consent-error" class="hidden text-xs text-rose-500 font-medium -mt-2"></p>
 
-        <button id="btn-phone-continue" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold shadow-lg shadow-brand-600/25 transition">
+        <button id="btn-phone-continue" disabled class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold shadow-lg shadow-brand-600/25 transition disabled:opacity-50 disabled:cursor-not-allowed">
           Continue
         </button>
       </div>
@@ -223,7 +223,6 @@
           <div>
             <div class="flex items-center gap-1.5">
               <h1 class="text-base font-extrabold leading-tight" data-app-name>Resume</h1>
-              <span id="header-plan-badge" class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300">Inactive</span>
             </div>
             <p id="header-user-id" class="text-[11px] font-mono font-semibold text-brand-600 dark:text-brand-400 leading-tight">ID: --------</p>
           </div>
@@ -238,14 +237,12 @@
 
         <!-- ===== TAB 1: MY RESUMES ===== -->
         <div id="tab-resumes" class="space-y-4 animate-fade-in">
-          <div id="home-sub-banner"></div>
-
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-lg font-bold">My Resumes</h2>
               <p class="text-xs text-slate-500 dark:text-slate-400">Viewers only see your pinned <span class="font-semibold text-brand-600 dark:text-brand-400">Top</span> resume.</p>
             </div>
-            <span id="resume-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 / 3</span>
+            <span id="resume-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 / 5</span>
           </div>
 
           <div id="resumes-list" class="space-y-3"></div>
@@ -258,10 +255,10 @@
               <h2 class="text-lg font-bold">Add New Release</h2>
               <p class="text-xs text-slate-500 dark:text-slate-400">Upload a PDF (max 5 MB). Links are extracted automatically.</p>
             </div>
-            <span id="upload-quota-pill" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 / 3</span>
+            <span id="upload-quota-pill" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 / 5</span>
           </div>
 
-          <!-- Quota / Subscription Gate Banner -->
+          <!-- Quota Limit Banner -->
           <div id="upload-gate-card" class="hidden"></div>
 
           <!-- Upload Step 1: Picker -->
@@ -366,11 +363,6 @@
 
               <div class="relative bg-white p-4 rounded-2xl inline-block shadow-md">
                 <div id="my-qr-code" class="w-[180px] h-[180px] flex items-center justify-center transition"></div>
-                <div id="qr-inactive-overlay" class="hidden absolute inset-0 rounded-2xl bg-slate-900/85 backdrop-blur-xs flex flex-col items-center justify-center p-4 text-center space-y-2">
-                  <svg class="w-7 h-7 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                  <p class="text-xs font-bold text-white">QR Code Inactive</p>
-                  <button id="btn-qr-activate-sub" class="px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-[11px] font-extrabold shadow">Subscribe ₹49/mo</button>
-                </div>
               </div>
 
               <div class="space-y-1">
@@ -511,9 +503,6 @@
       </div>
 
       <div class="flex-1 overflow-y-auto p-4 space-y-5">
-        <!-- Subscription & Extra Slots Card -->
-        <div id="settings-sub-card" class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3"></div>
-
         <!-- Edit Profile (Identity Locked) -->
         <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
           <div class="flex items-center justify-between">
@@ -588,28 +577,14 @@
 
   <script>
     /* =====================================================================
-     * CONSTANTS, PIN AUTH & MONETIZATION CONFIGURATION
-     * 100% self-contained, zero-cost, offline-capable PWA.
-     * Update ADMIN_UPI_ID and ADMIN_NAME with your real UPI details.
+     * CONSTANTS & PIN AUTH CONFIGURATION
+     * 100% self-contained, free, offline-capable PWA.
      * ===================================================================== */
     const APP_NAME = 'Resume';
-    const ADMIN_UPI_ID = 'yourname@upi'; // <-- Replace with your UPI ID (e.g. name@okaxis)
-    const ADMIN_NAME = 'Resume App';     // <-- Replace with your Payee Name
-
     const PIN_SALT = 'RSM_USER_PIN_SALT_2026';
-    const ADMIN_SALT = "RSM_ADM_SALT_9X7Q";
-    const ADMIN_PASS_HASH = "95132c630640f0aa4cfa52e7d52db771a559a50dbe4cfe2a43cc06fb508bb5ec";
-    const ADMIN_GUARD_STORAGE_KEY = 'resume_app_admin_guard_v1';
-    const ADMIN_MAX_ATTEMPTS = 3;
-    const ADMIN_LOCKOUT_MS = 5 * 60 * 1000;
 
-    const SUBSCRIPTION_PRICE_INR = 49;
-    const SUBSCRIPTION_DAYS = 30;
-    const EXTRA_SLOT_PRICE_INR = 20;
-    const BASE_INCLUDED_SLOTS = 3;
     const MAX_RESUMES = 5;
     const NAME_EDIT_COOLDOWN_DAYS = 30;
-    const ACTIVATION_SECRET_SALT = 'RESUME_APP_ACTIVATE_2026';
 
     const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
     const ID_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 unambiguous chars
@@ -646,12 +621,6 @@
       theme: 'light',
       user: null,         // Active logged-in user
       savedAccount: null, // Persisted bound account on this device for returning PIN login
-      subscription: {
-        expiresAt: 0,
-        unlockedExtraSlots: 0, // 0->3, 1->4, 2->5
-        usedUtrs: [],
-        paymentHistory: [],
-      },
       resumes: [], // [{ id, title, fileName, size, createdAt, updatedAt, isPinned, isPublished, links }]
       recentIds: [],
       reports: [],
@@ -662,10 +631,6 @@
     let boundDeviceRecord = null;
     let currentSessionToken = '';
     let sessionChannel = null;
-    let countdownInterval = null;
-    let adminTapCount = 0;
-    let adminTapTimer = null;
-    let adminLockoutInterval = null;
     let onboardIndex = 0;
     let pendingPhone = '';
     let pendingPinHash = '';
@@ -796,12 +761,6 @@
     }
 
     function closeModal() {
-      if (adminLockoutInterval) {
-        clearInterval(adminLockoutInterval);
-        adminLockoutInterval = null;
-      }
-      const adminInput = document.getElementById('admin-passcode-input');
-      if (adminInput) adminInput.value = '';
       const delPinInput = document.getElementById('modal-del-pin');
       if (delPinInput) delPinInput.value = '';
       const backdrop = document.getElementById('modal-backdrop');
@@ -889,12 +848,6 @@
             theme: parsed.theme === 'dark' ? 'dark' : 'light',
             user: parsed.user || null,
             savedAccount: parsed.savedAccount || parsed.user || null,
-            subscription: {
-              expiresAt: Number(parsed.subscription?.expiresAt || 0),
-              unlockedExtraSlots: Number(parsed.subscription?.unlockedExtraSlots || 0),
-              usedUtrs: Array.isArray(parsed.subscription?.usedUtrs) ? parsed.subscription.usedUtrs : [],
-              paymentHistory: Array.isArray(parsed.subscription?.paymentHistory) ? parsed.subscription.paymentHistory : [],
-            },
             resumes: Array.isArray(parsed.resumes) ? parsed.resumes : [],
             recentIds: Array.isArray(parsed.recentIds) ? parsed.recentIds : [],
             reports: Array.isArray(parsed.reports) ? parsed.reports : [],
@@ -974,15 +927,6 @@
     /* =====================================================================
      * DEVICE FINGERPRINTING & SINGLE ACTIVE SESSION GUARD
      * ===================================================================== */
-    function fnv1aHashHex(str) {
-      let h = 0x811c9dc5;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 0x01000193);
-      }
-      return (h >>> 0).toString(16).padStart(8, '0').toUpperCase();
-    }
-
     async function generateDeviceFingerprint() {
       let canvasSig = 'nocanvas';
       try {
@@ -1146,472 +1090,6 @@
     }
 
     /* =====================================================================
-     * SUBSCRIPTION, QUOTAS & DETERMINISTIC ACTIVATION CODES
-     * ===================================================================== */
-    function isSubscriptionActive() {
-      return Number(state.subscription?.expiresAt || 0) > Date.now();
-    }
-
-    function getAllowedSlots() {
-      return Math.min(MAX_RESUMES, BASE_INCLUDED_SLOTS + Number(state.subscription?.unlockedExtraSlots || 0));
-    }
-
-    function formatCountdown(ms) {
-      if (ms <= 0) return 'Expired';
-      const s = Math.floor(ms / 1000);
-      const d = Math.floor(s / 86400);
-      const h = Math.floor((s % 86400) / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      const sec = s % 60;
-      return `${d}d ${h}h ${m}m ${sec}s`;
-    }
-
-    function computeActivationCode(resumeId, planType) {
-      const cleanId = String(resumeId || '').trim().toUpperCase();
-      const cleanPlan = String(planType || '').trim().toUpperCase();
-      const raw = `${ACTIVATION_SECRET_SALT}:${cleanId}:${cleanPlan}`;
-      const h1 = fnv1aHashHex(raw);
-      const h2 = fnv1aHashHex(`${h1}:${cleanPlan}:${cleanId}`);
-      return `RSM-${h1.slice(0, 4)}-${h2.slice(0, 4)}`;
-    }
-
-    function applyPlanUnlock(planType, sourceNote) {
-      const now = Date.now();
-      if (planType === 'SUB_49') {
-        const base = Math.max(now, state.subscription.expiresAt || 0);
-        state.subscription.expiresAt = base + SUBSCRIPTION_DAYS * 86400 * 1000;
-      } else if (planType === 'SLOT_4') {
-        state.subscription.unlockedExtraSlots = Math.max(state.subscription.unlockedExtraSlots || 0, 1);
-      } else if (planType === 'SLOT_5') {
-        state.subscription.unlockedExtraSlots = Math.max(state.subscription.unlockedExtraSlots || 0, 2);
-      }
-      state.subscription.paymentHistory.unshift({
-        planType,
-        sourceNote,
-        at: now,
-      });
-      saveState();
-      renderHeaderPlanBadge();
-      renderHomeSubBanner();
-      renderResumesList();
-      renderUploadGate();
-      renderSettingsSubCard();
-      renderMyQrCard();
-    }
-
-    function renderHeaderPlanBadge() {
-      const badge = document.getElementById('header-plan-badge');
-      if (!badge) return;
-      if (isSubscriptionActive()) {
-        badge.textContent = 'Pro Active';
-        badge.className = 'px-1.5 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300';
-      } else {
-        badge.textContent = 'Inactive';
-        badge.className = 'px-1.5 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300';
-      }
-    }
-
-    function renderHomeSubBanner() {
-      const el = document.getElementById('home-sub-banner');
-      if (!el) return;
-      const active = isSubscriptionActive();
-      const rem = (state.subscription.expiresAt || 0) - Date.now();
-      if (active) {
-        el.innerHTML = `
-          <div class="p-3.5 rounded-3xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between gap-2">
-            <div>
-              <p class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">Active Plan (₹${SUBSCRIPTION_PRICE_INR}/mo)</p>
-              <p class="text-[11px] text-emerald-700 dark:text-emerald-400">Expires in: <span class="font-mono font-bold sub-countdown-text">${formatCountdown(rem)}</span></p>
-            </div>
-            <button id="btn-home-renew" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold shrink-0">Extend</button>
-          </div>
-        `;
-        document.getElementById('btn-home-renew').onclick = () => openPaymentModal('SUB_49');
-      } else {
-        el.innerHTML = `
-          <div class="p-4 rounded-3xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-3">
-            <div>
-              <p class="text-xs font-extrabold text-amber-900 dark:text-amber-200">QR &amp; Publishing Locked</p>
-              <p class="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5">Subscribe for ₹${SUBSCRIPTION_PRICE_INR}/month to keep your QR live &amp; publish up to 3 resumes.</p>
-            </div>
-            <button id="btn-home-sub" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold shrink-0 shadow">₹${SUBSCRIPTION_PRICE_INR}/mo</button>
-          </div>
-        `;
-        document.getElementById('btn-home-sub').onclick = () => openPaymentModal('SUB_49');
-      }
-    }
-
-    function renderSettingsSubCard() {
-      const el = document.getElementById('settings-sub-card');
-      if (!el) return;
-      const active = isSubscriptionActive();
-      const rem = (state.subscription.expiresAt || 0) - Date.now();
-      const slots = getAllowedSlots();
-      const nextSlotPlan = slots === 3 ? 'SLOT_4' : slots === 4 ? 'SLOT_5' : null;
-      const nextSlotNum = slots + 1;
-
-      el.innerHTML = `
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Subscription &amp; Slots</h3>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${active ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300' : 'bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300'}">${active ? 'Active' : 'Inactive'}</span>
-        </div>
-        <div class="text-xs space-y-1 text-slate-600 dark:text-slate-300">
-          <p>Base Plan (₹${SUBSCRIPTION_PRICE_INR}/mo): <strong class="font-mono sub-countdown-text">${active ? formatCountdown(rem) : 'Not Active'}</strong></p>
-          <p>Resume Quota: <strong>${state.resumes.length} / ${slots}</strong> slots unlocked (Max ${MAX_RESUMES})</p>
-        </div>
-        <div class="grid ${nextSlotPlan ? 'grid-cols-2' : 'grid-cols-1'} gap-2 pt-1">
-          <button id="btn-settings-sub" class="py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">${active ? 'Extend +30d (₹49)' : 'Subscribe ₹49/mo'}</button>
-          ${nextSlotPlan ? `<button id="btn-settings-slot" class="py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">Unlock Slot ${nextSlotNum} (₹${EXTRA_SLOT_PRICE_INR})</button>` : ''}
-        </div>
-      `;
-      document.getElementById('btn-settings-sub').onclick = () => openPaymentModal('SUB_49');
-      if (nextSlotPlan) {
-        document.getElementById('btn-settings-slot').onclick = () => openPaymentModal(nextSlotPlan);
-      }
-    }
-
-    function startCountdownTicker() {
-      clearInterval(countdownInterval);
-      let wasActive = isSubscriptionActive();
-      countdownInterval = setInterval(() => {
-        const nowActive = isSubscriptionActive();
-        const rem = (state.subscription.expiresAt || 0) - Date.now();
-        document.querySelectorAll('.sub-countdown-text').forEach((node) => {
-          node.textContent = nowActive ? formatCountdown(rem) : 'Not Active';
-        });
-        if (wasActive && !nowActive) {
-          wasActive = false;
-          renderHeaderPlanBadge();
-          renderHomeSubBanner();
-          renderSettingsSubCard();
-          renderUploadGate();
-          renderMyQrCard();
-        } else if (!wasActive && nowActive) {
-          wasActive = true;
-        }
-      }, 1000);
-    }
-
-    /* =====================================================================
-     * ZERO-COST UPI PAYMENT MODAL (QR + DEEP LINKS + 12-DIGIT UTR + CODE)
-     * ===================================================================== */
-    function openPaymentModal(planType) {
-      if (!state.user) return;
-      const meta = {
-        SUB_49: { title: `Monthly Subscription (30 Days)`, amount: SUBSCRIPTION_PRICE_INR, note: `ResumeSub-${state.user.uniqueId}` },
-        SLOT_4: { title: `Unlock Extra Slot 4 (One-Time)`, amount: EXTRA_SLOT_PRICE_INR, note: `ResumeSlot4-${state.user.uniqueId}` },
-        SLOT_5: { title: `Unlock Extra Slot 5 (One-Time)`, amount: EXTRA_SLOT_PRICE_INR, note: `ResumeSlot5-${state.user.uniqueId}` },
-      }[planType];
-      if (!meta) return;
-
-      const upiQuery = `pa=${encodeURIComponent(ADMIN_UPI_ID)}&pn=${encodeURIComponent(ADMIN_NAME)}&am=${meta.amount}&cu=INR&tn=${encodeURIComponent(meta.note)}`;
-      const upiUrl = `upi://pay?${upiQuery}`;
-      const gpayUrl = IS_IOS ? `gpay://upi/pay?${upiQuery}` : `tez://upi/pay?${upiQuery}`;
-      const phonepeUrl = `phonepe://pay?${upiQuery}`;
-      const paytmUrl = `paytmmp://pay?${upiQuery}`;
-
-      openModal(`
-        <div class="flex items-center justify-between mb-2">
-          <div>
-            <h3 class="text-base font-extrabold">${meta.title}</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Zero-fee direct UPI payment &bull; Instant unlock</p>
-          </div>
-          <button id="modal-close-x" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold">&times;</button>
-        </div>
-
-        <!-- Step 1: UPI QR & Deep Links -->
-        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center space-y-2.5 mb-3">
-          <div class="flex items-center justify-between text-xs font-bold">
-            <span>Pay ₹${meta.amount} via UPI</span>
-            <button id="btn-copy-upi-id" class="text-[11px] text-brand-600 dark:text-brand-400 font-semibold underline">${escapeHtml(ADMIN_UPI_ID)}</button>
-          </div>
-          <div class="bg-white p-2.5 rounded-2xl inline-block shadow-sm">
-            <div id="upi-qr-box" class="w-[150px] h-[150px] flex items-center justify-center"></div>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <a href="${upiUrl}" class="py-2.5 px-3 rounded-xl bg-brand-600 text-white text-xs font-bold text-center">Pay via UPI App</a>
-            <button id="btn-save-upi-qr" class="py-2.5 px-3 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">Save QR PNG</button>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5 pt-0.5">
-            <a href="${gpayUrl}" class="py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">GPay</a>
-            <a href="${phonepeUrl}" class="py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">PhonePe</a>
-            <a href="${paytmUrl}" class="py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">Paytm</a>
-          </div>
-        </div>
-
-        <!-- Step 2: 12-Digit UTR Verification -->
-        <div id="utr-section" class="space-y-2.5">
-          <label class="block text-xs font-bold">Step 2: Enter 12-Digit UPI Ref / UTR Number</label>
-          <input id="input-upi-utr" type="tel" inputmode="numeric" maxlength="12" placeholder="e.g. 412345678901" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-bold text-center tracking-widest text-sm" />
-          <p id="upi-utr-error" class="hidden text-[11px] text-rose-500 font-semibold"></p>
-          <button id="btn-verify-utr" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">Verify UTR &amp; Unlock Now</button>
-        </div>
-
-        <!-- Fallback: Manual Activation Code -->
-        <div class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 text-center">
-          <button id="btn-toggle-act-code" class="text-[11px] font-semibold text-brand-600 dark:text-brand-400 underline">Have an Activation Code from WhatsApp? Unlock here</button>
-          <div id="act-code-section" class="hidden mt-2.5 space-y-2 text-left">
-            <p class="text-[11px] text-slate-500">Share your ID <strong class="font-mono">${state.user.uniqueId}</strong> &amp; payment screenshot to receive a manual code.</p>
-            <input id="input-act-code" type="text" placeholder="RSM-XXXX-XXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-bold uppercase text-center text-xs" />
-            <p id="act-code-error" class="hidden text-[11px] text-rose-500 font-semibold"></p>
-            <button id="btn-verify-act-code" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">Unlock with Code</button>
-          </div>
-        </div>
-      `);
-
-      try {
-        new QRCode(document.getElementById('upi-qr-box'), {
-          text: upiUrl,
-          width: 150,
-          height: 150,
-          colorDark: '#0f172a',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.M,
-        });
-      } catch {}
-
-      document.getElementById('modal-close-x').onclick = closeModal;
-      document.getElementById('btn-copy-upi-id').onclick = () => {
-        copyTextToClipboard(ADMIN_UPI_ID);
-        showToast('UPI ID copied', 'success');
-      };
-      document.getElementById('btn-save-upi-qr').onclick = () => {
-        const box = document.getElementById('upi-qr-box');
-        const canvas = box.querySelector('canvas');
-        const img = box.querySelector('img');
-        const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
-        if (!dataUrl) return;
-        const a = document.createElement('a');
-        a.href = dataUrl;
-        a.download = `Resume-UPI-${meta.amount}.png`;
-        a.click();
-        showToast('UPI QR saved', 'success');
-      };
-
-      const utrInput = document.getElementById('input-upi-utr');
-      utrInput.addEventListener('input', (e) => {
-        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12);
-      });
-
-      document.getElementById('btn-verify-utr').onclick = () => {
-        const utr = utrInput.value.trim();
-        const errEl = document.getElementById('upi-utr-error');
-        if (!/^\d{12}$/.test(utr)) {
-          errEl.textContent = 'Enter a valid 12-digit numeric UPI UTR / Reference number.';
-          errEl.classList.remove('hidden');
-          triggerHaptic('error');
-          return;
-        }
-        if ((state.subscription.usedUtrs || []).includes(utr)) {
-          errEl.textContent = 'This UTR has already been redeemed on this device.';
-          errEl.classList.remove('hidden');
-          triggerHaptic('error');
-          return;
-        }
-        errEl.classList.add('hidden');
-        state.subscription.usedUtrs.push(utr);
-        applyPlanUnlock(planType, `UTR:${utr}`);
-        closeModal();
-        triggerHaptic('success');
-        showToast(`${meta.title} activated!`, 'success');
-      };
-
-      document.getElementById('btn-toggle-act-code').onclick = () => {
-        document.getElementById('act-code-section').classList.toggle('hidden');
-      };
-
-      document.getElementById('btn-verify-act-code').onclick = () => {
-        const entered = document.getElementById('input-act-code').value.trim().toUpperCase();
-        const expected = computeActivationCode(state.user.uniqueId, planType);
-        const errEl = document.getElementById('act-code-error');
-        if (entered !== expected) {
-          errEl.textContent = 'Invalid Activation Code for your ID and selected plan.';
-          errEl.classList.remove('hidden');
-          triggerHaptic('error');
-          return;
-        }
-        errEl.classList.add('hidden');
-        applyPlanUnlock(planType, `CODE:${entered}`);
-        closeModal();
-        triggerHaptic('success');
-        showToast(`${meta.title} unlocked via Activation Code!`, 'success');
-      };
-    }
-
-    /* =====================================================================
-     * HIDDEN ADMIN GATE (5-TAP ON "SETTINGS" HEADING + SALTED SHA-256)
-     * ===================================================================== */
-    function getAdminGuardState() {
-      try {
-        const raw = localStorage.getItem(ADMIN_GUARD_STORAGE_KEY);
-        if (raw) {
-          const p = JSON.parse(raw);
-          return { failed: Number(p.failed || 0), lockedUntil: Number(p.lockedUntil || 0) };
-        }
-      } catch {}
-      return { failed: 0, lockedUntil: 0 };
-    }
-
-    function setAdminGuardState(guard) {
-      try { localStorage.setItem(ADMIN_GUARD_STORAGE_KEY, JSON.stringify(guard)); } catch {}
-    }
-
-    function openAdminVerificationModal() {
-      openModal(`
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-base font-extrabold">Admin Verification</h3>
-          <button id="modal-close-x" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold">&times;</button>
-        </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Restricted area. Enter your passcode to continue.</p>
-        <input id="admin-passcode-input" type="password" autocomplete="off" placeholder="Enter Admin Passcode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium mb-2" />
-        <p id="admin-passcode-error" class="hidden text-xs text-rose-500 font-semibold mb-3"></p>
-        <div class="flex justify-end gap-2 mt-2">
-          <button id="admin-passcode-cancel" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Cancel</button>
-          <button id="admin-passcode-unlock" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold disabled:opacity-40">Unlock</button>
-        </div>
-      `);
-
-      const inputEl = document.getElementById('admin-passcode-input');
-      const errEl = document.getElementById('admin-passcode-error');
-      const unlockBtn = document.getElementById('admin-passcode-unlock');
-
-      document.getElementById('modal-close-x').onclick = closeModal;
-      document.getElementById('admin-passcode-cancel').onclick = closeModal;
-
-      function syncLockoutUi() {
-        const guard = getAdminGuardState();
-        const remMs = guard.lockedUntil - Date.now();
-        if (remMs > 0) {
-          const secs = Math.ceil(remMs / 1000);
-          const m = Math.floor(secs / 60);
-          const s = String(secs % 60).padStart(2, '0');
-          errEl.textContent = `Too many failed attempts. Locked for ${m}:${s}.`;
-          errEl.classList.remove('hidden');
-          inputEl.disabled = true;
-          unlockBtn.disabled = true;
-          return true;
-        }
-        if (guard.lockedUntil > 0 && remMs <= 0) {
-          setAdminGuardState({ failed: 0, lockedUntil: 0 });
-        }
-        inputEl.disabled = false;
-        unlockBtn.disabled = false;
-        return false;
-      }
-
-      if (syncLockoutUi()) {
-        adminLockoutInterval = setInterval(() => {
-          if (!syncLockoutUi()) {
-            clearInterval(adminLockoutInterval);
-            adminLockoutInterval = null;
-            errEl.classList.add('hidden');
-          }
-        }, 1000);
-      }
-
-      async function verifyPasscode() {
-        if (syncLockoutUi()) return;
-        const val = inputEl.value.trim();
-        inputEl.value = '';
-        if (!val) {
-          errEl.textContent = 'Please enter the admin passcode.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-
-        const digest = await sha256Hex(`${ADMIN_SALT}:${val}`);
-        if (digest === ADMIN_PASS_HASH) {
-          setAdminGuardState({ failed: 0, lockedUntil: 0 });
-          closeModal();
-          openAdminCodeGeneratorModal();
-        } else {
-          const guard = getAdminGuardState();
-          guard.failed += 1;
-          if (guard.failed >= ADMIN_MAX_ATTEMPTS) {
-            guard.lockedUntil = Date.now() + ADMIN_LOCKOUT_MS;
-          }
-          setAdminGuardState(guard);
-          triggerHaptic('error');
-          if (syncLockoutUi()) {
-            adminLockoutInterval = setInterval(() => {
-              if (!syncLockoutUi()) {
-                clearInterval(adminLockoutInterval);
-                adminLockoutInterval = null;
-                errEl.classList.add('hidden');
-              }
-            }, 1000);
-          } else {
-            errEl.textContent = `Incorrect passcode (${ADMIN_MAX_ATTEMPTS - guard.failed} attempt(s) left).`;
-            errEl.classList.remove('hidden');
-          }
-        }
-      }
-
-      unlockBtn.onclick = verifyPasscode;
-      inputEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') verifyPasscode();
-      });
-    }
-
-    function openAdminCodeGeneratorModal() {
-      openModal(`
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-base font-extrabold">Offline Admin Code Generator</h3>
-          <button id="modal-close-x" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold">&times;</button>
-        </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Generate a deterministic Activation Code for manual WhatsApp payment verification.</p>
-        <div class="space-y-3">
-          <div>
-            <label class="text-[11px] font-semibold text-slate-500">User's 8-Char Resume ID</label>
-            <input id="admin-gen-id" type="text" maxlength="12" placeholder="e.g. K7M9P2X4" value="${state.user ? state.user.uniqueId : ''}" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-bold uppercase text-sm" />
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-slate-500">Plan Type</label>
-            <select id="admin-gen-plan" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold">
-              <option value="SUB_49">SUB_49 — Monthly Plan (₹49)</option>
-              <option value="SLOT_4">SLOT_4 — Extra Slot 4 (₹20)</option>
-              <option value="SLOT_5">SLOT_5 — Extra Slot 5 (₹20)</option>
-            </select>
-          </div>
-          <button id="btn-admin-generate" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Generate Activation Code</button>
-          <div id="admin-gen-output" class="hidden p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-center space-y-2">
-            <p class="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">Send this code to the user:</p>
-            <p id="admin-gen-code-text" class="font-mono text-lg font-extrabold tracking-widest text-emerald-900 dark:text-emerald-100"></p>
-            <button id="btn-admin-copy-code" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Copy Code</button>
-          </div>
-        </div>
-      `);
-      document.getElementById('modal-close-x').onclick = closeModal;
-      document.getElementById('btn-admin-generate').onclick = () => {
-        const uid = document.getElementById('admin-gen-id').value.trim().toUpperCase();
-        const plan = document.getElementById('admin-gen-plan').value;
-        if (uid.length < 4) {
-          showToast('Enter a valid Resume ID', 'error');
-          return;
-        }
-        const code = computeActivationCode(uid, plan);
-        document.getElementById('admin-gen-code-text').textContent = code;
-        document.getElementById('admin-gen-output').classList.remove('hidden');
-        document.getElementById('btn-admin-copy-code').onclick = () => {
-          copyTextToClipboard(code);
-          showToast('Activation Code copied', 'success');
-        };
-      };
-    }
-
-    // 5-tap listener on "Settings" title text (no visual hints)
-    document.getElementById('settings-screen-title').addEventListener('click', () => {
-      adminTapCount += 1;
-      clearTimeout(adminTapTimer);
-      adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 2000);
-      if (adminTapCount >= 5) {
-        adminTapCount = 0;
-        clearTimeout(adminTapTimer);
-        openAdminVerificationModal();
-      }
-    });
-
-    /* =====================================================================
      * LEGAL MODALS (PRIVACY POLICY & TERMS OF SERVICE)
      * ===================================================================== */
     function showPrivacyPolicyModal() {
@@ -1639,11 +1117,10 @@
           <button id="modal-close-x" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold">&times;</button>
         </div>
         <div class="text-xs text-slate-600 dark:text-slate-300 space-y-2.5 leading-relaxed">
-          <p><strong>1. Single-User License (No Account Sharing):</strong> Each ${APP_NAME} account is licensed strictly to one individual on Android or iOS. Sharing one account across multiple candidates, uploading another person's resume, or bypassing device binding is strictly prohibited and grounds for immediate termination without refund.</p>
-          <p><strong>2. Non-Refundable Digital Subscriptions &amp; Add-Ons:</strong> All UPI payments for the ₹${SUBSCRIPTION_PRICE_INR}/month subscription and ₹${EXTRA_SLOT_PRICE_INR} extra resume slots are digital goods and are strictly non-refundable once unlocked.</p>
-          <p><strong>3. "AS-IS" Disclaimer &amp; Limitation of Liability:</strong> ${APP_NAME} is provided on an "AS-IS" and "AS-AVAILABLE" basis without warranties of any kind. To the maximum extent permitted under the Information Technology Act, 2000 and Indian Contract Act, 1872, the creator shall not be liable for any indirect, incidental, or consequential damages, missed interviews, data loss, or third-party misuse of shared resumes.</p>
-          <p><strong>4. User Responsibility &amp; Indemnification:</strong> You confirm you are 18+ years old and own the rights to all uploaded files. You agree to indemnify and hold harmless the creator against any claims arising from your uploaded content.</p>
-          <p><strong>5. Governing Law:</strong> Governed by the laws of India, with exclusive jurisdiction in the courts of Hyderabad, Telangana.</p>
+          <p><strong>1. Single-User License (No Account Sharing):</strong> Each ${APP_NAME} account is licensed strictly to one individual on Android or iOS. Sharing one account across multiple candidates, uploading another person's resume, or bypassing device binding is strictly prohibited.</p>
+          <p><strong>2. "AS-IS" Disclaimer &amp; Limitation of Liability:</strong> ${APP_NAME} is provided free of charge on an "AS-IS" and "AS-AVAILABLE" basis without warranties of any kind. To the maximum extent permitted under the Information Technology Act, 2000 and Indian Contract Act, 1872, the creator shall not be liable for any indirect, incidental, or consequential damages, missed interviews, data loss, or third-party misuse of shared resumes.</p>
+          <p><strong>3. User Responsibility &amp; Indemnification:</strong> You confirm you are 18+ years old and own the rights to all uploaded files. You agree to indemnify and hold harmless the creator against any claims arising from your uploaded content.</p>
+          <p><strong>4. Governing Law:</strong> Governed by the laws of India, with exclusive jurisdiction in the courts of Hyderabad, Telangana.</p>
         </div>
         <button id="modal-ok" class="w-full mt-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">I Understand</button>
       `);
@@ -1673,6 +1150,7 @@
         } else {
           banner.classList.add('hidden');
         }
+        updatePhoneValidationUi(false);
       }
     }
 
@@ -1690,7 +1168,6 @@
         btn.classList.toggle('dark:text-slate-500', !active);
       });
       if (tab === 'resumes') {
-        renderHomeSubBanner();
         renderResumesList();
       } else if (tab === 'upload') {
         renderUploadGate();
@@ -1761,15 +1238,11 @@
     /* =====================================================================
      * STRICT INDIAN MOBILE VALIDATION & PERSONAL 4-DIGIT PIN AUTH
      * ===================================================================== */
-    function validateIndianMobileNumber(rawCode, rawNumber) {
-      const code = String(rawCode || '').trim() || '+91';
-      const cleaned = String(rawNumber || '').replace(/[\s-]+/g, '').replace(/\D/g, '');
+    function validateIndianMobileNumber(rawNumber) {
+      const cleaned = String(rawNumber || '').replace(/\D/g, '');
 
-      if (!/^\+[1-9]\d{0,3}$/.test(code)) {
-        return { ok: false, error: 'Enter a valid country code (default +91).' };
-      }
       if (!cleaned || cleaned.length !== 10) {
-        return { ok: false, error: 'Enter an exact 10-digit mobile number.' };
+        return { ok: false, error: 'Enter an exact 10-digit Indian mobile number.' };
       }
       if (!/^[6-9]\d{9}$/.test(cleaned)) {
         return { ok: false, error: 'Indian mobile numbers must start with 6, 7, 8, or 9.' };
@@ -1777,22 +1250,57 @@
       if (/^(\d)\1{9}$/.test(cleaned)) {
         return { ok: false, error: 'Fake repeated-digit numbers (e.g. 9999999999) are not allowed.' };
       }
-      const blockedSequential = [
-        '9876543210',
-        '6789012345',
-        '7890123456',
-        '8901234567',
-        '8765432109',
-        '7654321098',
-        '6543210987',
-        '1234567890',
-        '0123456789',
-      ];
-      if (blockedSequential.includes(cleaned)) {
-        return { ok: false, error: 'Sequential dummy numbers are not allowed. Enter your real mobile number.' };
+      if (/(\d)\1{5}/.test(cleaned)) {
+        return { ok: false, error: 'Numbers with 6 or more identical digits in a row are not allowed.' };
+      }
+      for (let i = 0; i <= cleaned.length - 5; i++) {
+        const d0 = Number(cleaned[i]);
+        const d1 = Number(cleaned[i + 1]);
+        const d2 = Number(cleaned[i + 2]);
+        const d3 = Number(cleaned[i + 3]);
+        const d4 = Number(cleaned[i + 4]);
+        const isAsc = d1 - d0 === 1 && d2 - d1 === 1 && d3 - d2 === 1 && d4 - d3 === 1;
+        const isDesc = d1 - d0 === -1 && d2 - d1 === -1 && d3 - d2 === -1 && d4 - d3 === -1;
+        if (isAsc || isDesc) {
+          return { ok: false, error: 'Sequential digit patterns (e.g. 9876543210, 6789012345) are not allowed.' };
+        }
+      }
+      if (/^(\d{2})\1{4}$/.test(cleaned) || /(\d{3})\1{2}/.test(cleaned)) {
+        return { ok: false, error: 'Repeating pair/triplet patterns (e.g. 9898989898, 9129129129) are not allowed.' };
       }
 
-      return { ok: true, display: `${code} ${cleaned}` };
+      return { ok: true, display: `+91 ${cleaned}` };
+    }
+
+    function updatePhoneValidationUi(showEmptyError = false) {
+      const inputEl = document.getElementById('input-phone-number');
+      const errEl = document.getElementById('phone-error');
+      const btnEl = document.getElementById('btn-phone-continue');
+      if (!inputEl || !errEl || !btnEl) return;
+
+      const cleaned = inputEl.value.replace(/\D/g, '').slice(0, 10);
+      if (inputEl.value !== cleaned) inputEl.value = cleaned;
+
+      if (!cleaned) {
+        btnEl.disabled = true;
+        if (showEmptyError) {
+          errEl.textContent = 'Enter an exact 10-digit Indian mobile number.';
+          errEl.classList.remove('hidden');
+        } else {
+          errEl.classList.add('hidden');
+        }
+        return;
+      }
+
+      const valid = validateIndianMobileNumber(cleaned);
+      if (!valid.ok) {
+        errEl.textContent = valid.error;
+        errEl.classList.remove('hidden');
+        btnEl.disabled = true;
+      } else {
+        errEl.classList.add('hidden');
+        btnEl.disabled = false;
+      }
     }
 
     function getSavedAccountRecord() {
@@ -1825,10 +1333,11 @@
       document.getElementById('login-step-profile').classList.add('hidden');
       document.getElementById('login-title').innerHTML = `Welcome to <span data-app-name>${escapeHtml(APP_NAME)}</span>`;
       document.getElementById('login-subtitle').textContent = 'Sign in with your mobile number & personal 4-digit PIN.';
+      updatePhoneValidationUi(false);
     }
 
-    document.getElementById('input-phone-number').addEventListener('input', (e) => {
-      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+    document.getElementById('input-phone-number').addEventListener('input', () => {
+      updatePhoneValidationUi(false);
     });
 
     ['input-pin-create', 'input-pin-confirm', 'input-pin-unlock'].forEach((id) => {
@@ -1842,16 +1351,16 @@
 
     // Step 1: Phone + Legal Consent -> Continue
     document.getElementById('btn-phone-continue').addEventListener('click', () => {
-      const code = document.getElementById('input-phone-code').value.trim() || '+91';
       const rawNum = document.getElementById('input-phone-number').value;
       const consented = document.getElementById('input-legal-consent').checked;
       const errEl = document.getElementById('phone-error');
       const consentErr = document.getElementById('consent-error');
 
-      const valid = validateIndianMobileNumber(code, rawNum);
+      const valid = validateIndianMobileNumber(rawNum);
       if (!valid.ok) {
         errEl.textContent = valid.error;
         errEl.classList.remove('hidden');
+        document.getElementById('btn-phone-continue').disabled = true;
         triggerHaptic('error');
         return;
       }
@@ -2025,7 +1534,7 @@
     function renderResumesList() {
       const listEl = document.getElementById('resumes-list');
       const badgeEl = document.getElementById('resume-count-badge');
-      badgeEl.textContent = `${state.resumes.length} / ${getAllowedSlots()}`;
+      badgeEl.textContent = `${state.resumes.length} / ${MAX_RESUMES}`;
 
       if (state.resumes.length === 0) {
         listEl.innerHTML = `
@@ -2098,11 +1607,6 @@
         renderMyQrCard();
         showToast(`"${resume.title}" pinned to top`, 'success');
       } else if (action === 'toggle-pub') {
-        if (!resume.isPublished && !isSubscriptionActive()) {
-          showToast(`Activate ₹${SUBSCRIPTION_PRICE_INR}/mo plan to publish resumes`, 'error');
-          openPaymentModal('SUB_49');
-          return;
-        }
         resume.isPublished = !resume.isPublished;
         resume.updatedAt = Date.now();
         saveState();
@@ -2252,22 +1756,7 @@
       const pickEl = document.getElementById('upload-step-pick');
       const pillEl = document.getElementById('upload-quota-pill');
       const count = state.resumes.length;
-      const allowed = getAllowedSlots();
-      pillEl.textContent = `${count} / ${allowed}`;
-
-      if (!isSubscriptionActive()) {
-        gateEl.classList.remove('hidden');
-        pickEl.classList.add('hidden');
-        gateEl.innerHTML = `
-          <div class="p-5 rounded-3xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-center space-y-3">
-            <p class="text-sm font-extrabold text-amber-900 dark:text-amber-200">Subscription Required</p>
-            <p class="text-xs text-amber-800 dark:text-amber-300">Activate the ₹${SUBSCRIPTION_PRICE_INR}/month plan to publish resumes (Slots 1–3 included free).</p>
-            <button id="btn-gate-sub" class="px-5 py-2.5 rounded-2xl bg-brand-600 text-white text-xs font-bold shadow">Subscribe ₹${SUBSCRIPTION_PRICE_INR}/mo</button>
-          </div>
-        `;
-        document.getElementById('btn-gate-sub').onclick = () => openPaymentModal('SUB_49');
-        return;
-      }
+      pillEl.textContent = `${count} / ${MAX_RESUMES}`;
 
       if (count >= MAX_RESUMES) {
         gateEl.classList.remove('hidden');
@@ -2278,22 +1767,6 @@
             <p class="text-xs text-slate-500 dark:text-slate-400">Delete an older resume in My Resumes to upload a new release.</p>
           </div>
         `;
-        return;
-      }
-
-      if (count >= allowed) {
-        const nextSlot = allowed + 1;
-        const planKey = nextSlot === 4 ? 'SLOT_4' : 'SLOT_5';
-        gateEl.classList.remove('hidden');
-        pickEl.classList.add('hidden');
-        gateEl.innerHTML = `
-          <div class="p-5 rounded-3xl bg-brand-50 dark:bg-brand-900/30 border border-brand-200 dark:border-brand-800 text-center space-y-3">
-            <p class="text-sm font-extrabold text-brand-900 dark:text-brand-200">${count} / ${allowed} ${allowed === 3 ? 'Free ' : ''}Slots Used — Unlock Slot ${nextSlot} for ₹${EXTRA_SLOT_PRICE_INR}</p>
-            <p class="text-xs text-brand-700 dark:text-brand-300">One-time ₹${EXTRA_SLOT_PRICE_INR} add-on via UPI unlocks Slot ${nextSlot} permanently.</p>
-            <button id="btn-gate-unlock-slot" class="px-5 py-2.5 rounded-2xl bg-brand-600 text-white text-xs font-bold shadow">Unlock Slot ${nextSlot} (₹${EXTRA_SLOT_PRICE_INR})</button>
-          </div>
-        `;
-        document.getElementById('btn-gate-unlock-slot').onclick = () => openPaymentModal(planKey);
         return;
       }
 
@@ -2555,11 +2028,7 @@
 
     document.getElementById('btn-publish-release').addEventListener('click', async () => {
       if (isPublishing || !draftUpload) return;
-      if (!isSubscriptionActive()) {
-        openPaymentModal('SUB_49');
-        return;
-      }
-      if (state.resumes.length >= getAllowedSlots()) {
+      if (state.resumes.length >= MAX_RESUMES) {
         renderUploadGate();
         return;
       }
@@ -2669,12 +2138,7 @@
           correctLevel: QRCode.CorrectLevel.H,
         });
       } catch {}
-
-      const active = isSubscriptionActive();
-      document.getElementById('qr-inactive-overlay').classList.toggle('hidden', active);
     }
-
-    document.getElementById('btn-qr-activate-sub').addEventListener('click', () => openPaymentModal('SUB_49'));
 
     document.getElementById('btn-max-brightness').addEventListener('click', async () => {
       maxBrightnessOn = !maxBrightnessOn;
@@ -2701,11 +2165,6 @@
 
     document.getElementById('btn-share-link').addEventListener('click', async () => {
       if (!state.user) return;
-      if (!isSubscriptionActive()) {
-        showToast(`Subscribe ₹${SUBSCRIPTION_PRICE_INR}/mo to share your live resume link`, 'error');
-        openPaymentModal('SUB_49');
-        return;
-      }
       const url = getMyShareUrl();
       const text = `View ${getFullName(state.user)}'s resume (ID: ${state.user.uniqueId})`;
       if (navigator.share) {
@@ -2834,11 +2293,6 @@ startxref
       }
 
       if (state.user && id === state.user.uniqueId) {
-        if (!isSubscriptionActive()) {
-          showToast('Your QR code is inactive. Activate ₹49/mo plan first.', 'error');
-          openPaymentModal('SUB_49');
-          return;
-        }
         const pinned = state.resumes.find((r) => r.isPinned);
         if (!pinned || !pinned.isPublished) {
           showToast('No published pinned resume found for this ID.', 'error');
@@ -3109,7 +2563,6 @@ startxref
       if (!state.user) return;
       document.getElementById('screen-settings').classList.remove('hidden');
       pushOverlayHistory('settings');
-      renderSettingsSubCard();
 
       const firstIn = document.getElementById('settings-first-name');
       const lastIn = document.getElementById('settings-last-name');
@@ -3248,7 +2701,6 @@ startxref
           theme: state.theme,
           user: null,
           savedAccount: null,
-          subscription: { expiresAt: 0, unlockedExtraSlots: 0, usedUtrs: [], paymentHistory: [] },
           resumes: [],
           recentIds: [],
           reports: [],
@@ -3285,8 +2737,6 @@ startxref
     function initMainApp() {
       if (!state.user) return;
       document.getElementById('header-user-id').textContent = `ID: ${state.user.uniqueId}`;
-      renderHeaderPlanBadge();
-      startCountdownTicker();
       switchTab('resumes');
     }
 
