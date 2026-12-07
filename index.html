@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Resume" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Ctext x='90' y='118' font-family='Inter,Arial,sans-serif' font-size='96' font-weight='800' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Ctext x='90' y='118' font-family='Inter,Arial,sans-serif' font-size='96' font-weight='800' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E" />
+  <title>Resume — Free Paperless Resume Sharing</title>
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- PDF.js v3.11.174 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- html5-qrcode for Camera QR Scanning -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', system-ui, sans-serif; overscroll-behavior-y: none; overscroll-behavior-x: none; -webkit-touch-callout: none; }
+    button, nav, header { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+    @media (max-width: 767px) {
+      input, textarea, select { font-size: 16px !important; }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-slide-up { animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .skeleton { background: linear-gradient(90deg, rgba(148,163,184,0.15) 25%, rgba(148,163,184,0.3) 50%, rgba(148,163,184,0.15) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    #qr-reader video { border-radius: 1rem; object-fit: cover; }
+    .safe-top { padding-top: max(0.875rem, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-[100dvh] flex items-center justify-center md:p-4 transition-colors duration-200">
+
+  <!-- Mobile App Shell Frame -->
+  <div id="app-shell" class="relative w-full h-[100dvh] md:max-w-[430px] md:h-[90dvh] md:max-h-[860px] bg-white dark:bg-slate-900 md:rounded-[2.25rem] md:shadow-2xl md:border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
+
+    <!-- Offline Status Banner -->
+    <div id="offline-banner" class="hidden bg-amber-500 text-slate-950 text-xs font-semibold px-4 py-1.5 text-center z-50 flex items-center justify-center gap-1.5">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+      <span>You are offline. Saved resumes &amp; QR still work.</span>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="pointer-events-none fixed md:absolute top-4 left-4 right-4 z-[100] flex flex-col items-center gap-2 safe-top"></div>
+
+    <!-- ==================== SCREEN: SPLASH ==================== -->
+    <section id="screen-splash" class="absolute inset-0 z-40 bg-brand-600 text-white flex flex-col items-center justify-center p-8 transition-opacity duration-300">
+      <div class="w-20 h-20 rounded-3xl bg-white/15 backdrop-blur-md flex items-center justify-center shadow-lg mb-5 animate-bounce">
+        <svg class="w-11 h-11 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <h1 class="text-3xl font-extrabold tracking-tight" data-app-name>Resume</h1>
+      <p class="text-brand-100 text-sm mt-2 font-medium">100% Free. One QR. Always your latest resume.</p>
+    </section>
+
+    <!-- ==================== SCREEN: ONBOARDING ==================== -->
+    <section id="screen-onboarding" class="hidden flex-1 flex flex-col justify-between p-6 bg-white dark:bg-slate-900">
+      <div class="flex justify-end">
+        <button id="btn-onboard-skip" class="text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-brand-600 px-3 py-1.5 rounded-xl">Skip</button>
+      </div>
+
+      <div id="onboard-slide-container" class="flex-1 flex flex-col items-center justify-center text-center px-2 animate-fade-in">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="space-y-5 pb-2">
+        <div id="onboard-dots" class="flex items-center justify-center gap-2"></div>
+        <button id="btn-onboard-next" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold text-base shadow-lg shadow-brand-600/25 transition">
+          Next
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: QUICK PROFILE SETUP + CLICKWRAP LEGAL CONSENT ==================== -->
+    <section id="screen-setup" class="hidden flex-1 flex flex-col justify-center p-6 overflow-y-auto bg-white dark:bg-slate-900">
+      <div class="mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center mb-4 shadow-md shadow-brand-600/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+        </div>
+        <h2 class="text-2xl font-extrabold tracking-tight">Welcome to <span data-app-name>Resume</span></h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">No phone number or login needed. Enter your name to generate your free permanent QR ID.</p>
+      </div>
+
+      <div class="space-y-4 animate-fade-in">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">First Name</label>
+          <input id="input-profile-first" type="text" placeholder="e.g. Aarav" maxlength="40" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Last Name</label>
+          <input id="input-profile-last" type="text" placeholder="e.g. Sharma" maxlength="40" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+
+        <!-- Mandatory Clickwrap Legal & Age Confirmation Box -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input id="chk-legal-consent" type="checkbox" class="mt-0.5 w-4 h-4 rounded text-brand-600 focus:ring-brand-500 shrink-0" />
+            <span class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              I confirm I am <strong>18+ years old</strong> (or have legal guardian consent) and agree to the
+              <button type="button" id="btn-setup-terms" class="text-brand-600 dark:text-brand-400 font-bold underline">Terms &amp; Liability Waiver</button>,
+              <button type="button" id="btn-setup-privacy" class="text-brand-600 dark:text-brand-400 font-bold underline">Privacy Policy (DPDP)</button>, and
+              <button type="button" id="btn-setup-aup" class="text-brand-600 dark:text-brand-400 font-bold underline">Acceptable Use Policy</button>.
+              I understand all files are stored locally on my device and shared at my sole responsibility.
+            </span>
+          </label>
+        </div>
+
+        <p id="profile-error" class="hidden text-xs text-rose-500 font-semibold"></p>
+
+        <button id="btn-save-profile" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold shadow-lg shadow-brand-600/25 transition">
+          Agree &amp; Get Started Free
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: MAIN APP SHELL ==================== -->
+    <section id="screen-main" class="hidden flex-1 flex flex-col overflow-hidden">
+      <!-- Top Header -->
+      <header class="px-5 pb-3.5 safe-top border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white/90 dark:bg-slate-900/90 backdrop-blur-md z-20">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">R</div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-base font-extrabold leading-tight" data-app-name>Resume</h1>
+              <span class="px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[9px] font-extrabold uppercase tracking-wider">Free</span>
+            </div>
+            <p id="header-user-id" class="text-[11px] font-mono font-semibold text-brand-600 dark:text-brand-400 leading-tight">ID: --------</p>
+          </div>
+        </div>
+        <button id="btn-open-settings" aria-label="Settings" class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition">
+          <svg class="w-5 h-5 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+      </header>
+
+      <!-- Main Scrollable Tab Content -->
+      <main class="flex-1 overflow-y-auto no-scrollbar p-4 pb-24 space-y-4">
+
+        <!-- ===== TAB 1: MY RESUMES ===== -->
+        <div id="tab-resumes" class="space-y-4 animate-fade-in">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold">My Resumes</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Viewers see your pinned <span class="font-semibold text-brand-600 dark:text-brand-400">Top</span> resume.</p>
+            </div>
+            <span id="resume-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 / 5</span>
+          </div>
+
+          <div id="resumes-list" class="space-y-3"></div>
+        </div>
+
+        <!-- ===== TAB 2: ADD NEW RELEASE ===== -->
+        <div id="tab-upload" class="hidden space-y-4 animate-fade-in">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold">Add New Release</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Upload a PDF (max 5 MB). Links are extracted automatically.</p>
+            </div>
+            <span id="upload-quota-pill" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 / 5</span>
+          </div>
+
+          <!-- Quota Limit Banner -->
+          <div id="upload-gate-card" class="hidden"></div>
+
+          <!-- Upload Step 1: Picker -->
+          <div id="upload-step-pick" class="space-y-4">
+            <label for="pdf-file-input" class="block cursor-pointer rounded-3xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-500 bg-slate-50 dark:bg-slate-800/50 p-8 text-center transition">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-3">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              </div>
+              <p class="font-semibold text-sm">Tap to select a PDF resume</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Real PDF verified by magic bytes &bull; Max 5 MB</p>
+              <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" class="hidden" />
+            </label>
+
+            <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 px-2">
+              Do not upload Aadhaar, PAN, bank details, or third-party confidential data. Keep an original backup of your PDF.
+            </p>
+
+            <div id="upload-error-box" class="hidden p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-300 text-xs font-medium flex items-center justify-between gap-2">
+              <span id="upload-error-text"></span>
+              <button id="btn-upload-retry" class="shrink-0 px-3 py-1 rounded-xl bg-rose-600 text-white font-semibold">Retry</button>
+            </div>
+          </div>
+
+          <!-- Upload Step 2: Progress -->
+          <div id="upload-step-progress" class="hidden p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span id="upload-progress-label">Validating PDF &amp; extracting links...</span>
+              <span id="upload-progress-pct">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div id="upload-progress-bar" class="h-full bg-brand-600 rounded-full transition-all duration-200" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-end">
+              <button id="btn-upload-cancel" class="text-xs font-semibold text-rose-500 hover:text-rose-600 px-3 py-1 rounded-lg">Cancel</button>
+            </div>
+          </div>
+
+          <!-- Upload Step 3: Review Extracted Links & Publish -->
+          <div id="upload-step-review" class="hidden space-y-4 animate-fade-in">
+            <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between">
+              <div>
+                <p id="review-file-name" class="text-xs font-bold text-emerald-800 dark:text-emerald-300 truncate max-w-[220px]">resume.pdf</p>
+                <p id="review-links-found" class="text-xs text-emerald-700 dark:text-emerald-400">We found 0 links</p>
+              </div>
+              <button id="btn-upload-reset" class="text-xs font-semibold text-slate-500 hover:text-rose-500">Change PDF</button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Release Title</label>
+              <input id="input-release-title" type="text" placeholder="e.g. Product Designer 2026" maxlength="60" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+
+            <!-- Links List -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Clickable Links</h3>
+                <button id="btn-toggle-manual-link" class="text-xs font-semibold text-brand-600 dark:text-brand-400">+ Add Link Manually</button>
+              </div>
+
+              <!-- Manual Link Form -->
+              <div id="manual-link-form" class="hidden p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                <input id="manual-link-label" type="text" placeholder="Label (e.g. Portfolio, GitHub)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+                <input id="manual-link-url" type="text" placeholder="URL (e.g. github.com/username or email)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+                <p id="manual-link-error" class="hidden text-[11px] text-rose-500 font-medium"></p>
+                <div class="flex justify-end gap-2">
+                  <button id="btn-manual-link-cancel" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500">Cancel</button>
+                  <button id="btn-manual-link-add" class="px-3.5 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-semibold">Add Link</button>
+                </div>
+              </div>
+
+              <div id="extracted-links-list" class="space-y-2.5"></div>
+            </div>
+
+            <button id="btn-publish-release" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold shadow-lg shadow-brand-600/25 transition disabled:opacity-50">
+              Publish Release
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== TAB 3: SHARE & VIEW ===== -->
+        <div id="tab-share" class="hidden space-y-4 animate-fade-in">
+          <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
+            <button id="seg-my-qr" class="py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-700 shadow-sm transition">Show My QR</button>
+            <button id="seg-view-someone" class="py-2.5 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 transition">View Someone</button>
+          </div>
+
+          <!-- Sub-view A: Show My QR -->
+          <div id="share-my-qr" class="space-y-4 animate-fade-in">
+            <div id="qr-card-container" class="relative p-6 rounded-3xl bg-gradient-to-b from-brand-600 to-brand-700 text-white text-center shadow-xl shadow-brand-600/20 space-y-4 transition-all overflow-hidden">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] uppercase tracking-widest font-bold text-brand-200" data-app-name>Resume</span>
+                <button id="btn-max-brightness" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[10px] font-semibold flex items-center gap-1 transition">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                  <span id="max-brightness-label">Max Brightness</span>
+                </button>
+              </div>
+
+              <div class="space-y-0.5">
+                <p id="qr-card-name" class="font-extrabold text-xl leading-tight">Your Name</p>
+              </div>
+
+              <div class="relative bg-white p-4 rounded-2xl inline-block shadow-md">
+                <div id="my-qr-code" class="w-[180px] h-[180px] flex items-center justify-center transition"></div>
+              </div>
+
+              <div class="space-y-1">
+                <p class="text-[11px] uppercase tracking-widest text-brand-200 font-semibold">Permanent ID</p>
+                <div class="flex items-center justify-center gap-2">
+                  <span id="qr-card-id" class="font-mono text-2xl font-extrabold tracking-[0.2em]">--------</span>
+                  <button id="btn-copy-id" title="Copy ID" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-white/15 text-xs text-brand-100">
+                Pinned Resume: <span id="qr-pinned-title" class="font-bold text-white">None yet</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button id="btn-share-link" class="py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold text-xs flex items-center justify-center gap-2 transition">
+                <svg class="w-4 h-4 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                Share Link
+              </button>
+              <button id="btn-save-qr-png" class="py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold text-xs flex items-center justify-center gap-2 transition">
+                <svg class="w-4 h-4 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Save QR PNG
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-view B: View Someone -->
+          <div id="share-view-someone" class="hidden space-y-4 animate-fade-in">
+            <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">Scan QR Code</h3>
+                <button id="btn-toggle-scanner" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-semibold">Start Camera</button>
+              </div>
+              <div id="qr-reader" class="hidden w-full overflow-hidden rounded-2xl bg-black"></div>
+              <p id="scanner-status" class="text-xs text-slate-500 dark:text-slate-400">Point your camera at a candidate's QR code.</p>
+            </div>
+
+            <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+              <h3 class="text-sm font-bold">Type ID Instead</h3>
+              <div class="flex gap-2">
+                <input id="input-lookup-id" type="text" maxlength="12" placeholder="e.g. DEMO2026" class="flex-1 px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono font-bold uppercase tracking-widest text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                <button id="btn-lookup-id" class="px-5 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition">Go</button>
+              </div>
+              <button id="btn-try-demo" class="w-full py-2.5 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 text-xs font-semibold hover:bg-brand-100 dark:hover:bg-brand-900/50 transition">
+                Try Demo Resume (DEMO2026)
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Recent IDs</h3>
+                <button id="btn-clear-recents" class="hidden text-xs font-semibold text-slate-400 hover:text-rose-500">Clear</button>
+              </div>
+              <div id="recent-ids-list" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="absolute bottom-0 left-0 right-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 px-3 pt-2 safe-bottom grid grid-cols-3 gap-1 z-20">
+        <button data-tab="resumes" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-brand-600 dark:text-brand-400 font-semibold transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span class="text-[11px]">My Resumes</span>
+        </button>
+        <button data-tab="upload" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 dark:text-slate-500 font-medium transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span class="text-[11px]">Add Release</span>
+        </button>
+        <button data-tab="share" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 dark:text-slate-500 font-medium transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+          <span class="text-[11px]">Share &amp; View</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- ==================== SCREEN: RESUME VIEWER OVERLAY ==================== -->
+    <section id="screen-viewer" class="hidden absolute inset-0 z-30 bg-white dark:bg-slate-900 flex flex-col">
+      <!-- Viewer Header -->
+      <div class="px-4 pb-3 safe-top border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 bg-white dark:bg-slate-900">
+        <button id="btn-viewer-close" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="min-w-0 flex-1">
+          <h2 id="viewer-candidate-name" class="text-sm font-bold truncate">Candidate Name</h2>
+          <p id="viewer-resume-title" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Resume Title</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-viewer-download" title="Download PDF" class="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          </button>
+          <button id="btn-viewer-share" title="Share" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          </button>
+          <button id="btn-viewer-report" title="Report" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-rose-500 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Clickable Links Bar + Third-Party Link Safety Disclaimer -->
+      <div id="viewer-links-wrapper" class="hidden bg-slate-50 dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800">
+        <div id="viewer-links-bar" class="px-4 pt-2.5 pb-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+        <p class="px-4 pb-2 text-[10px] text-slate-400 dark:text-slate-500">User-supplied external links &mdash; verify URLs before opening.</p>
+      </div>
+
+      <!-- Meta & Zoom Controls -->
+      <div id="viewer-controls" class="px-4 py-2 bg-slate-100/70 dark:bg-slate-950/60 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+        <span id="viewer-updated-date">Updated on --</span>
+        <div class="flex items-center gap-1">
+          <button id="btn-zoom-out" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 font-bold shadow-sm">-</button>
+          <span id="viewer-zoom-label" class="px-1.5 font-mono font-semibold">100%</span>
+          <button id="btn-zoom-in" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 font-bold shadow-sm">+</button>
+          <button id="btn-zoom-reset" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 font-semibold shadow-sm ml-1">Fit</button>
+        </div>
+      </div>
+
+      <!-- PDF Canvas Scroll Area -->
+      <div id="viewer-canvas-container" class="flex-1 overflow-auto bg-slate-200/70 dark:bg-slate-950 p-3 flex flex-col items-center gap-3"></div>
+    </section>
+
+    <!-- ==================== SCREEN: SETTINGS OVERLAY ==================== -->
+    <section id="screen-settings" class="hidden absolute inset-0 z-30 bg-white dark:bg-slate-900 flex flex-col">
+      <div class="px-4 pb-3.5 safe-top border-b border-slate-100 dark:border-slate-800 flex items-center gap-3">
+        <button id="btn-settings-close" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <h2 id="settings-screen-title" class="text-base font-bold">Settings</h2>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-5 pb-10">
+        <!-- Edit Profile (Unrestricted) -->
+        <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Your Profile</h3>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">Editable Anytime</span>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">First Name</label>
+            <input id="settings-first-name" type="text" maxlength="40" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Last Name</label>
+            <input id="settings-last-name" type="text" maxlength="40" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium" />
+          </div>
+          <button id="btn-settings-save-profile" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-semibold">Save Name</button>
+        </div>
+
+        <!-- Appearance -->
+        <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+          <div>
+            <p class="text-sm font-bold">Dark Mode</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Switch between light and dark theme</p>
+          </div>
+          <button id="btn-toggle-theme" class="w-12 h-7 rounded-full bg-slate-300 dark:bg-brand-600 p-1 transition flex items-center">
+            <span id="theme-knob" class="w-5 h-5 rounded-full bg-white shadow transform transition dark:translate-x-5"></span>
+          </button>
+        </div>
+
+        <!-- App Install & Version -->
+        <div class="rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 divide-y divide-slate-200 dark:divide-slate-700 overflow-hidden">
+          <button id="btn-install-app" class="w-full px-4 py-3.5 text-left text-sm font-semibold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 text-brand-600 dark:text-brand-400">
+            <span>Install App on Android / iOS</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-lg bg-brand-100 dark:bg-brand-900/40">Install</span>
+          </button>
+          <div class="px-4 py-3.5 text-sm flex items-center justify-between text-slate-500">
+            <span>App Version</span>
+            <span id="settings-version" class="font-mono text-xs font-semibold">v2.0.0 Free</span>
+          </div>
+        </div>
+
+        <!-- Comprehensive Legal & Compliance Center -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Legal &amp; Compliance Center</h3>
+            <span id="settings-legal-badge" class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">Accepted</span>
+          </div>
+          <div class="rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 divide-y divide-slate-200 dark:divide-slate-700 overflow-hidden">
+            <button id="btn-open-terms" class="w-full px-4 py-3.5 text-left text-sm font-semibold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span>Terms of Service &amp; Liability Waiver</span>
+              <span class="text-slate-400">&rsaquo;</span>
+            </button>
+            <button id="btn-open-privacy" class="w-full px-4 py-3.5 text-left text-sm font-semibold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span>Privacy Policy (DPDP Act Compliant)</span>
+              <span class="text-slate-400">&rsaquo;</span>
+            </button>
+            <button id="btn-open-aup" class="w-full px-4 py-3.5 text-left text-sm font-semibold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span>Acceptable Use &amp; Anti-Fraud Policy</span>
+              <span class="text-slate-400">&rsaquo;</span>
+            </button>
+            <button id="btn-open-grievance" class="w-full px-4 py-3.5 text-left text-sm font-semibold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span>Grievance Officer &amp; DMCA Takedown</span>
+              <span class="text-slate-400">&rsaquo;</span>
+            </button>
+            <button id="btn-open-licenses" class="w-full px-4 py-3.5 text-left text-sm font-semibold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span>Open-Source Software Notices</span>
+              <span class="text-slate-400">&rsaquo;</span>
+            </button>
+            <button id="btn-download-legal-pack" class="w-full px-4 py-3.5 text-left text-xs font-bold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 text-brand-600 dark:text-brand-400">
+              <span>Download Full Legal Agreement (.txt)</span>
+              <span>&darr;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Clear Data -->
+        <div class="space-y-2.5 pt-1">
+          <button id="btn-delete-account" class="w-full py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-sm font-bold transition">Reset App &amp; Clear All Data</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== REUSABLE MODAL / BOTTOM SHEET ==================== -->
+    <div id="modal-backdrop" class="hidden absolute inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end md:items-center justify-center p-3">
+      <div id="modal-card" class="w-full max-w-[390px] bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-2xl border border-slate-100 dark:border-slate-800 animate-slide-up max-h-[88dvh] overflow-y-auto"></div>
+    </div>
+
+  </div>
+
+  <script>
+    /* =====================================================================
+     * APP & CREATOR LEGAL CONSTANTS (CUSTOMIZE CREATOR DETAILS BELOW)
+     * ===================================================================== */
+    const APP_NAME = 'Resume';
+    const CREATOR_LEGAL_NAME = 'Developer / Creator of Resume';
+    const GRIEVANCE_EMAIL = 'support@example.com';
+    const JURISDICTION_CITY = 'Hyderabad, Telangana, India';
+    const LEGAL_POLICY_VERSION = 'v1.0 (Dec 2026)';
+
+    const MAX_RESUMES = 5;
+    const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+    const ID_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 unambiguous chars
+    const APP_VERSION = 'v2.0.0 Free';
+    const DEMO_ID = 'DEMO2026';
+    const REPORT_COOLDOWN_MS = 60 * 1000;
+    const STORAGE_KEY = 'resume_free_app_state_v1';
+    const IDB_NAME = 'ResumeApp_Free_DB';
+    const IDB_VERSION = 1;
+    const IDB_PDF_STORE = 'pdfs';
+
+    // Platform detection for Android & iOS
+    const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const IS_STANDALONE = window.matchMedia('(display-mode: standalone)').matches ||
+      Boolean(window.navigator.standalone);
+    let deferredInstallPrompt = null;
+    let wakeLockSentinel = null;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1.0;
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    /* =====================================================================
+     * APPLICATION STATE
+     * ===================================================================== */
+    let state = {
+      onboarded: false,
+      theme: 'light',
+      user: null,    // { firstName, lastName, uniqueId, createdAt, legalAcceptedAt, legalVersion }
+      resumes: [], // [{ id, title, fileName, size, createdAt, updatedAt, isPinned, isPublished, links }]
+      recentIds: [],
+      reports: [],
+    };
+
+    // Transient UI state
+    let onboardIndex = 0;
+    let draftUpload = null;
+    let uploadCancelled = false;
+    let isPublishing = false;
+    let html5QrCode = null;
+    let isScanning = false;
+    let maxBrightnessOn = false;
+    let viewerState = {
+      pdfDoc: null,
+      scale: 1.0,
+      currentBlob: null,
+      currentFileName: 'resume.pdf',
+      targetId: null,
+    };
+
+    /* =====================================================================
+     * UTILITY & MOBILE HELPERS
+     * ===================================================================== */
+    function getFullName(u) {
+      if (!u) return '';
+      return `${u.firstName || ''} ${u.lastName || ''}`.trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function formatDate(ts) {
+      try {
+        return new Date(ts).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      } catch {
+        return '--';
+      }
+    }
+
+    function generateUniqueId(len = 8) {
+      const arr = new Uint8Array(len);
+      crypto.getRandomValues(arr);
+      let out = '';
+      for (let i = 0; i < len; i++) {
+        out += ID_ALPHABET[arr[i] % ID_ALPHABET.length];
+      }
+      return out;
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function triggerHaptic(kind = 'light') {
+      if (!navigator.vibrate) return;
+      try {
+        const patterns = { light: 10, medium: 22, success: [14, 30, 18], error: [35, 35, 35] };
+        navigator.vibrate(patterns[kind] || 10);
+      } catch {}
+    }
+
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        if (!wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+        }
+      } catch {}
+    }
+
+    async function releaseWakeLock() {
+      if (!wakeLockSentinel) return;
+      try { await wakeLockSentinel.release(); } catch {}
+      wakeLockSentinel = null;
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        info: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-lg animate-fade-in max-w-[340px] text-center ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function openModal(html) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const card = document.getElementById('modal-card');
+      card.innerHTML = html;
+      backdrop.classList.remove('hidden');
+      pushOverlayHistory('modal');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      document.getElementById('modal-card').innerHTML = '';
+    }
+
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    function openInstallGuideModal() {
+      if (IS_STANDALONE) {
+        showToast(`${APP_NAME} is already running as an installed app.`, 'success');
+        return;
+      }
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
+        return;
+      }
+      const steps = IS_IOS
+        ? `
+          <ol class="list-decimal pl-4 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+            <li>Open this app in <strong>Safari</strong> on your iPhone or iPad.</li>
+            <li>Tap the <strong>Share</strong> icon (square with upward arrow) at the bottom bar.</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+            <li>Tap <strong>Add</strong> — ${APP_NAME} launches full-screen like a native iOS app.</li>
+          </ol>
+        `
+        : `
+          <ol class="list-decimal pl-4 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+            <li>Open this app in <strong>Chrome</strong> on your Android phone.</li>
+            <li>Tap the <strong>&vellip; Menu</strong> icon in the top-right corner.</li>
+            <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+            <li>Confirm — ${APP_NAME} appears on your home screen like a native Android app.</li>
+          </ol>
+        `;
+      openModal(`
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-base font-extrabold">Install ${APP_NAME} (${IS_IOS ? 'iOS' : 'Android'})</h3>
+          <button id="modal-close-x" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold">&times;</button>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Install directly to your home screen for full-screen offline QR access and fast resume viewing.</p>
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 mb-4">${steps}</div>
+        <button id="modal-ok" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Got It</button>
+      `);
+      document.getElementById('modal-close-x').onclick = closeModal;
+      document.getElementById('modal-ok').onclick = closeModal;
+    }
+
+    function pushOverlayHistory(name) {
+      try { window.history.pushState({ overlay: name }, ''); } catch {}
+    }
+
+    window.addEventListener('popstate', () => {
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      const viewerScreen = document.getElementById('screen-viewer');
+      const settingsScreen = document.getElementById('screen-settings');
+      if (modalBackdrop && !modalBackdrop.classList.contains('hidden')) {
+        closeModal();
+      } else if (viewerScreen && !viewerScreen.classList.contains('hidden')) {
+        viewerScreen.classList.add('hidden');
+        viewerState.pdfDoc = null;
+      } else if (settingsScreen && !settingsScreen.classList.contains('hidden')) {
+        settingsScreen.classList.add('hidden');
+      }
+    });
+
+    /* =====================================================================
+     * STORAGE (LOCALSTORAGE + INDEXEDDB)
+     * ===================================================================== */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            onboarded: Boolean(parsed.onboarded),
+            theme: parsed.theme === 'dark' ? 'dark' : 'light',
+            user: parsed.user || null,
+            resumes: Array.isArray(parsed.resumes) ? parsed.resumes : [],
+            recentIds: Array.isArray(parsed.recentIds) ? parsed.recentIds : [],
+            reports: Array.isArray(parsed.reports) ? parsed.reports : [],
+          };
+        }
+      } catch (err) {
+        console.error('Failed to load state:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Failed to save state:', err);
+      }
+    }
+
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_PDF_STORE)) db.createObjectStore(IDB_PDF_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPutPdf(id, blob) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_PDF_STORE, 'readwrite');
+        tx.objectStore(IDB_PDF_STORE).put(blob, id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function idbGetPdf(id) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_PDF_STORE, 'readonly');
+        const req = tx.objectStore(IDB_PDF_STORE).get(id);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbDeletePdf(id) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_PDF_STORE, 'readwrite');
+        tx.objectStore(IDB_PDF_STORE).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function idbClearAll() {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction([IDB_PDF_STORE], 'readwrite');
+        tx.objectStore(IDB_PDF_STORE).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    /* =====================================================================
+     * COMPREHENSIVE LEGAL COMPLIANCE & LIABILITY SHIELD DOCUMENTS
+     * ===================================================================== */
+    function getLegalDocuments() {
+      return {
+        terms: {
+          title: 'Terms of Service & Liability Waiver',
+          html: `
+            <p class="text-[11px] font-semibold text-slate-400">Policy Version: ${LEGAL_POLICY_VERSION} &bull; Jurisdiction: ${escapeHtml(JURISDICTION_CITY)}</p>
+            <p><strong>1. Binding Agreement &amp; Age Eligibility (Indian Contract Act, 1872):</strong> By accessing or using <strong>${escapeHtml(APP_NAME)}</strong>, you confirm that you are at least 18 years of age (or using the application under the direct supervision of a parent/legal guardian) and possess full legal capacity to enter into a binding contract.</p>
+            <p><strong>2. Free Software Utility License:</strong> ${escapeHtml(APP_NAME)} is provided 100% free of charge as a personal client-side utility tool for viewing PDFs, extracting hyperlinks, and generating QR codes. The Creator (${escapeHtml(CREATOR_LEGAL_NAME)}) reserves the right to modify, update, or discontinue the software at any time without prior notice or obligation.</p>
+            <p><strong>3. "AS-IS" &amp; "AS-AVAILABLE" Disclaimer of Warranties:</strong> TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, ${escapeHtml(APP_NAME).toUpperCase()} IS PROVIDED STRICTLY ON AN "AS-IS", "AS-AVAILABLE", AND "WITH ALL FAULTS" BASIS. THE CREATOR EXPRESSLY DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY OF AUTOMATED LINK EXTRACTION, NON-INFRINGEMENT, AND UNINTERRUPTED AVAILABILITY.</p>
+            <p><strong>4. Local Storage Volatility &amp; No Backup Guarantee:</strong> All PDFs, names, and links are stored exclusively inside your own device browser/WebView storage (<code>IndexedDB</code> and <code>localStorage</code>). Clearing browser data, uninstalling the app, OS storage cleanup, or device failure will permanently erase your data. The Creator does NOT maintain cloud backups and bears zero responsibility for data loss.</p>
+            <p><strong>5. Complete Limitation of Liability (Zero Financial Liability):</strong> IN NO EVENT SHALL THE CREATOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES—INCLUDING MISSED JOB INTERVIEWS, LOSS OF EMPLOYMENT, LOSS OF DATA, REPUTATIONAL HARM, OR THIRD-PARTY MISUSE OF SHARED RESUMES—ARISING OUT OF THE USE OR INABILITY TO USE THIS APPLICATION. BECAUSE THIS SOFTWARE IS PROVIDED FREE OF CHARGE, THE CREATOR'S MAXIMUM AGGREGATE LIABILITY UNDER ANY LEGAL THEORY SHALL BE STRICTLY LIMITED TO <strong>INR ₹0 (ZERO RUPEES)</strong>.</p>
+            <p><strong>6. Full User Indemnification (Hold Harmless):</strong> You agree to defend, indemnify, and hold harmless ${escapeHtml(CREATOR_LEGAL_NAME)} from and against any and all claims, notices, damages, liabilities, penalties, and legal expenses arising from: (a) any PDF, text, or hyperlink you upload, generate, or share; (b) any false or fraudulent credentials in your resume; or (c) your breach of these Terms or applicable law.</p>
+            <p><strong>7. Governing Law &amp; Dispute Resolution:</strong> These Terms shall be governed by and construed in accordance with the laws of India (including the Information Technology Act, 2000). Any dispute shall be subject to the exclusive jurisdiction of the competent courts in <strong>${escapeHtml(JURISDICTION_CITY)}</strong>.</p>
+          `,
+          plain: `TERMS OF SERVICE & LIABILITY WAIVER (${LEGAL_POLICY_VERSION})\n\n1. Binding Agreement & Eligibility: By using ${APP_NAME}, you confirm you are 18+ years old and legally competent under the Indian Contract Act, 1872.\n2. Free Utility License: ${APP_NAME} is provided 100% free of charge as a local client-side utility. The Creator (${CREATOR_LEGAL_NAME}) may modify or discontinue it anytime.\n3. AS-IS Disclaimer: Provided strictly AS-IS and AS-AVAILABLE without warranties of merchantability, fitness, or error-free link extraction.\n4. Local Storage Warning: Data is stored only on your device (IndexedDB/localStorage). Uninstalling or clearing cache deletes data permanently. Keep original PDF backups.\n5. Limitation of Liability: Creator has ZERO liability (capped at INR ₹0) for missed interviews, data loss, or third-party misuse of shared resumes.\n6. Indemnification: You fully indemnify and hold harmless ${CREATOR_LEGAL_NAME} against any claims arising from your uploaded PDFs, links, or misrepresentations.\n7. Governing Law: Laws of India; exclusive jurisdiction of courts in ${JURISDICTION_CITY}.`,
+        },
+        privacy: {
+          title: 'Privacy Policy (DPDP Act Compliant)',
+          html: `
+            <p class="text-[11px] font-semibold text-slate-400">Aligned with Digital Personal Data Protection Act, 2023 (India)</p>
+            <p><strong>1. Zero Central Server Data Collection:</strong> ${escapeHtml(APP_NAME)} is engineered with a 100% local-first, zero-backend architecture. The Creator does NOT collect, transmit, store, view, sell, or monetize your First/Last Name, phone number, PDF files, or resume links on any external server.</p>
+            <p><strong>2. On-Device Storage Only:</strong> All data you enter (your name, Permanent ID, uploaded PDFs, extracted links, and recent IDs) remains strictly inside your own device's browser/app sandbox (<code>localStorage</code> and <code>IndexedDB</code>).</p>
+            <p><strong>3. User-Initiated Sharing &amp; Public Visibility Risk:</strong> When you display your QR code, copy your Permanent ID, or send a share link, <em>you</em> are the sole Data Principal/Controller initiating disclosure. Anyone who scans your QR code or receives your file can view, download, or forward it. Do not share your QR code with untrusted parties.</p>
+            <p><strong>4. Sensitive Personal Data Prohibition:</strong> You are strictly advised <strong>NOT</strong> to include Government IDs (Aadhaar, PAN, Passport, Driving License), bank account/UPI details, medical records, or private residential addresses in uploaded PDFs.</p>
+            <p><strong>5. Third-Party Open-Source CDNs &amp; External URLs:</strong> The app interface loads standard open-source libraries (Tailwind CSS, Google Fonts, PDF.js, QRCode.js, html5-qrcode) from public CDNs which may receive standard technical HTTP request metadata (such as IP address). Tapping external links inside any resume navigates to third-party websites governed by their own privacy policies.</p>
+            <p><strong>6. Camera Permission:</strong> Camera access is requested solely on-device when you tap <em>Start Camera</em> to scan a QR code. No camera frames or video streams are recorded or transmitted.</p>
+            <p><strong>7. Right to Instant Erasure:</strong> You can permanently wipe 100% of your stored profile and PDFs at any time via <em>Settings &rarr; Reset App &amp; Clear All Data</em>.</p>
+          `,
+          plain: `PRIVACY POLICY (${LEGAL_POLICY_VERSION})\n\n1. Zero Server Collection: ${APP_NAME} operates locally on your device. The Creator does NOT collect, store, sell, or access your PDFs or personal info on external servers.\n2. On-Device Storage: Name, ID, PDFs, and links stay strictly inside your device's IndexedDB/localStorage.\n3. User-Initiated Sharing: You control who scans your QR or receives your PDF. Anyone with your shared PDF/QR can view or forward it.\n4. Sensitive Data Prohibition: Do NOT include Aadhaar, PAN, Passport, bank details, or private home addresses in resumes.\n5. Third-Party CDNs & Links: Public CDNs serve UI libraries; external links in resumes lead to third-party websites outside Creator's control.\n6. Camera Access: Used strictly locally for QR scanning; zero video is recorded or uploaded.\n7. Right to Erasure: Tap Settings -> Reset App & Clear All Data to wipe everything instantly.`,
+        },
+        aup: {
+          title: 'Acceptable Use & Anti-Fraud Policy',
+          html: `
+            <p><strong>1. Lawful &amp; Truthful Content Only:</strong> You represent and warrant that all information, qualifications, employment dates, and hyperlinks in your uploaded resumes are truthful, accurate, and lawfully owned by you.</p>
+            <p><strong>2. Strictly Prohibited Content &amp; Conduct:</strong> You must NOT use ${escapeHtml(APP_NAME)} to upload, link to, or distribute:</p>
+            <ul class="list-disc pl-4 space-y-1">
+              <li>Forged degrees, fake experience letters, or falsified identity documents (punishable under the Bharatiya Nyaya Sanhita, 2023 and IT Act, 2000);</li>
+              <li>Phishing URLs, malware, trojans, exploit-laden PDFs, or executable payloads disguised as PDFs;</li>
+              <li>Copyrighted materials, proprietary company documents, or files violating an employer Non-Disclosure Agreement (NDA);</li>
+              <li>Defamatory, obscene, hateful, harassing, or unlawful material;</li>
+              <li>Automated scraping, reverse-engineering, or spoofing of another candidate's Permanent ID.</li>
+            </ul>
+            <p><strong>3. Safe Harbor &amp; Neutral Conduit Status (Section 79, IT Act 2000):</strong> ${escapeHtml(APP_NAME)} acts solely as a neutral technical software tool. The Creator does not pre-screen, endorse, verify, or certify the authenticity of any candidate's resume or external URLs. Interviewers and recruiters must independently verify candidate credentials and external links.</p>
+          `,
+          plain: `ACCEPTABLE USE & ANTI-FRAUD POLICY (${LEGAL_POLICY_VERSION})\n\n1. Truthful Content Only: You warrant that all qualifications, dates, and links in your PDFs are truthful and lawfully owned by you.\n2. Prohibited Conduct: Never upload forged certificates, phishing links, malware-laden PDFs, NDA-protected employer secrets, or unlawful/defamatory content.\n3. Neutral Software Conduit (Section 79, IT Act 2000): ${APP_NAME} does not verify or endorse candidate resumes or external URLs. Recruiters must independently verify credentials.`,
+        },
+        grievance: {
+          title: 'Grievance Officer & DMCA / Copyright Policy',
+          html: `
+            <p><strong>1. Intellectual Property &amp; Copyright Respect:</strong> ${escapeHtml(CREATOR_LEGAL_NAME)} respects the intellectual property rights of others. Users may only upload PDF resumes and assets for which they hold full copyright or lawful authorization.</p>
+            <p><strong>2. Safe Harbor &amp; Grievance Redressal (IT Rules, 2021):</strong> In accordance with the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 and copyright takedown standards, any complaint regarding copyright infringement, phishing/malicious links, impersonation, or unlawful content may be submitted via the in-app <strong>Report</strong> button or directly to the Grievance Officer:</p>
+            <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1 text-[11px]">
+              <p><strong>Grievance Contact:</strong> ${escapeHtml(CREATOR_LEGAL_NAME)}</p>
+              <p><strong>Email:</strong> ${escapeHtml(GRIEVANCE_EMAIL)}</p>
+              <p><strong>Jurisdiction:</strong> ${escapeHtml(JURISDICTION_CITY)}</p>
+              <p><strong>Acknowledgment Timeline:</strong> Within 24 hours &bull; <strong>Resolution:</strong> Within 15 days</p>
+            </div>
+            <p><strong>3. Required Notice Details:</strong> When reporting an issue via email, please include: (a) identification of the copyrighted work or unlawful link, (b) the 8-character ID or screenshot involved, (c) your contact details, and (d) a good-faith statement that the reported use is unauthorized.</p>
+          `,
+          plain: `GRIEVANCE OFFICER & DMCA / COPYRIGHT POLICY (${LEGAL_POLICY_VERSION})\n\n1. IP Respect: Users may only upload content they lawfully own.\n2. Grievance Officer (IT Rules 2021): Report copyright infringement, phishing links, or abuse via the in-app Report button or email:\n   Contact: ${CREATOR_LEGAL_NAME}\n   Email: ${GRIEVANCE_EMAIL}\n   Jurisdiction: ${JURISDICTION_CITY}\n   Acknowledgment within 24 hours; resolution within 15 days.`,
+        },
+        licenses: {
+          title: 'Open-Source Software & Third-Party Notices',
+          html: `
+            <p><strong>${escapeHtml(APP_NAME)}</strong> incorporates or loads the following open-source libraries under their respective permissive licenses:</p>
+            <ul class="list-disc pl-4 space-y-1.5">
+              <li><strong>Mozilla PDF.js (v3.11.174):</strong> Licensed under the Apache License 2.0. Used for client-side PDF rendering and link extraction.</li>
+              <li><strong>QRCode.js:</strong> Licensed under the MIT License. Used for offline on-device QR code generation.</li>
+              <li><strong>html5-qrcode (v2.3.8):</strong> Licensed under the Apache License 2.0. Used for local camera QR scanning.</li>
+              <li><strong>Tailwind CSS &amp; Google Fonts (Inter):</strong> Licensed under the MIT License and SIL Open Font License (OFL 1.1).</li>
+            </ul>
+            <p>All third-party trademarks, service marks, and logos belong to their respective owners.</p>
+          `,
+          plain: `OPEN-SOURCE SOFTWARE NOTICES\n\n- Mozilla PDF.js v3.11.174 (Apache License 2.0)\n- QRCode.js (MIT License)\n- html5-qrcode v2.3.8 (Apache License 2.0)\n- Tailwind CSS (MIT License) & Inter Font (SIL OFL 1.1)`,
+        },
+      };
+    }
+
+    function showLegalModal(docKey) {
+      const docs = getLegalDocuments();
+      const doc = docs[docKey] || docs.terms;
+      openModal(`
+        <div class="flex items-center justify-between mb-3 gap-2">
+          <h3 class="text-base font-extrabold leading-snug">${escapeHtml(doc.title)}</h3>
+          <button id="modal-close-x" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold shrink-0">&times;</button>
+        </div>
+        <div class="text-xs text-slate-600 dark:text-slate-300 space-y-2.5 leading-relaxed">${doc.html}</div>
+        <div class="flex gap-2 mt-4">
+          <button id="modal-copy-legal" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Copy Text</button>
+          <button id="modal-ok" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Close</button>
+        </div>
+      `);
+      document.getElementById('modal-close-x').onclick = closeModal;
+      document.getElementById('modal-ok').onclick = closeModal;
+      document.getElementById('modal-copy-legal').onclick = () => {
+        copyTextToClipboard(doc.plain);
+        showToast('Legal text copied to clipboard', 'success');
+      };
+    }
+
+    function downloadFullLegalPack() {
+      const docs = getLegalDocuments();
+      const divider = '\n============================================================\n\n';
+      const fullText = [
+        `${APP_NAME.toUpperCase()} — COMPLETE LEGAL AGREEMENT & COMPLIANCE PACK`,
+        `Creator: ${CREATOR_LEGAL_NAME} | Jurisdiction: ${JURISDICTION_CITY} | Version: ${LEGAL_POLICY_VERSION}`,
+        state.user && state.user.legalAcceptedAt
+          ? `User Acceptance Recorded: ${new Date(state.user.legalAcceptedAt).toISOString()} (${getFullName(state.user)})`
+          : '',
+        divider,
+        docs.terms.plain,
+        divider,
+        docs.privacy.plain,
+        divider,
+        docs.aup.plain,
+        divider,
+        docs.grievance.plain,
+        divider,
+        docs.licenses.plain,
+      ].filter(Boolean).join('\n');
+
+      const blob = new Blob([fullText], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${APP_NAME}-Legal-Policies-${LEGAL_POLICY_VERSION.replace(/[^a-zA-Z0-9.-]/g, '_')}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      showToast('Legal policy document downloaded', 'success');
+    }
+
+    /* =====================================================================
+     * NAVIGATION, THEME, ONBOARDING & QUICK NAME SETUP
+     * ===================================================================== */
+    function applyTheme(theme) {
+      state.theme = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    }
+
+    function showScreen(id) {
+      ['screen-onboarding', 'screen-setup', 'screen-main'].forEach((sid) => {
+        const el = document.getElementById(sid);
+        if (el) el.classList.toggle('hidden', sid !== id);
+      });
+    }
+
+    function switchTab(tab) {
+      if (isScanning && tab !== 'share') stopQrScanner();
+      ['resumes', 'upload', 'share'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-brand-600', active);
+        btn.classList.toggle('dark:text-brand-400', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-slate-400', !active);
+        btn.classList.toggle('dark:text-slate-500', !active);
+      });
+      if (tab === 'resumes') {
+        renderResumesList();
+      } else if (tab === 'upload') {
+        renderUploadGate();
+      } else if (tab === 'share') {
+        renderMyQrCard();
+        renderRecentIds();
+      }
+    }
+
+    document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        triggerHaptic('light');
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    const ONBOARD_SLIDES = [
+      {
+        title: '100% Free & No Login',
+        desc: 'No phone number, no OTP, no subscriptions, and no restrictions. Just enter your name and start sharing.',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>',
+      },
+      {
+        title: 'Clickable Links Included',
+        desc: 'We automatically extract GitHub, LinkedIn, Portfolio, and email links from your PDF so interviewers can tap right in.',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>',
+      },
+      {
+        title: 'One Permanent QR Forever',
+        desc: 'Pin a new resume anytime without changing your QR code. Works offline on Android & iOS.',
+        icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>',
+      },
+    ];
+
+    function renderOnboardSlide() {
+      const s = ONBOARD_SLIDES[onboardIndex];
+      document.getElementById('onboard-slide-container').innerHTML = `
+        <div class="w-20 h-20 rounded-3xl bg-brand-50 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-6">
+          <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">${s.icon}</svg>
+        </div>
+        <h2 class="text-2xl font-extrabold tracking-tight">${s.title}</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-3 leading-relaxed max-w-[290px]">${s.desc}</p>
+      `;
+      document.getElementById('onboard-dots').innerHTML = ONBOARD_SLIDES.map(
+        (_, i) => `<span class="h-2 rounded-full transition-all ${i === onboardIndex ? 'w-6 bg-brand-600' : 'w-2 bg-slate-300 dark:bg-slate-700'}"></span>`
+      ).join('');
+      document.getElementById('btn-onboard-next').textContent =
+        onboardIndex === ONBOARD_SLIDES.length - 1 ? 'Get Started' : 'Next';
+    }
+
+    document.getElementById('btn-onboard-next').addEventListener('click', () => {
+      if (onboardIndex < ONBOARD_SLIDES.length - 1) {
+        onboardIndex++;
+        renderOnboardSlide();
+      } else {
+        state.onboarded = true;
+        saveState();
+        showScreen('screen-setup');
+      }
+    });
+
+    document.getElementById('btn-onboard-skip').addEventListener('click', () => {
+      state.onboarded = true;
+      saveState();
+      showScreen('screen-setup');
+    });
+
+    document.getElementById('btn-setup-terms').addEventListener('click', () => showLegalModal('terms'));
+    document.getElementById('btn-setup-privacy').addEventListener('click', () => showLegalModal('privacy'));
+    document.getElementById('btn-setup-aup').addEventListener('click', () => showLegalModal('aup'));
+
+    // Quick Name Setup + Affirmative Clickwrap Legal Consent
+    document.getElementById('btn-save-profile').addEventListener('click', () => {
+      const firstName = document.getElementById('input-profile-first').value.trim();
+      const lastName = document.getElementById('input-profile-last').value.trim();
+      const consentChecked = document.getElementById('chk-legal-consent').checked;
+      const errEl = document.getElementById('profile-error');
+
+      if (!firstName || !lastName) {
+        errEl.textContent = 'Please enter both your First Name and Last Name.';
+        errEl.classList.remove('hidden');
+        triggerHaptic('error');
+        return;
+      }
+      if (!consentChecked) {
+        errEl.textContent = 'Please check the 18+ & Legal Agreement box before continuing.';
+        errEl.classList.remove('hidden');
+        triggerHaptic('error');
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      const now = Date.now();
+      state.user = {
+        firstName,
+        lastName,
+        uniqueId: generateUniqueId(8),
+        createdAt: now,
+        legalAcceptedAt: now,
+        legalVersion: LEGAL_POLICY_VERSION,
+      };
+      saveState();
+      initMainApp();
+      showScreen('screen-main');
+      triggerHaptic('success');
+      showToast(`Welcome, ${firstName}! Your ID is ${state.user.uniqueId}`, 'success');
+    });
+
+    /* =====================================================================
+     * TAB 1: MY RESUMES
+     * ===================================================================== */
+    function renderResumesList() {
+      const listEl = document.getElementById('resumes-list');
+      const badgeEl = document.getElementById('resume-count-badge');
+      badgeEl.textContent = `${state.resumes.length} / ${MAX_RESUMES}`;
+
+      if (state.resumes.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-3 bg-slate-50/70 dark:bg-slate-800/30">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            </div>
+            <div>
+              <p class="font-bold text-sm">No resumes uploaded yet</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Upload your first PDF resume. It will be auto-pinned to your QR code.</p>
+            </div>
+            <button id="btn-empty-add" class="px-5 py-2.5 rounded-2xl bg-brand-600 text-white text-xs font-semibold shadow-md">Add First Release</button>
+          </div>
+        `;
+        document.getElementById('btn-empty-add').onclick = () => switchTab('upload');
+        return;
+      }
+
+      const sorted = [...state.resumes].sort((a, b) => (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0) || b.updatedAt - a.updatedAt);
+
+      listEl.innerHTML = sorted.map((r) => `
+        <div class="p-4 rounded-3xl bg-white dark:bg-slate-800/70 border ${r.isPinned ? 'border-brand-500 ring-1 ring-brand-500/20' : 'border-slate-200 dark:border-slate-700'} shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                ${r.isPinned ? `<span class="px-2 py-0.5 rounded-full bg-brand-600 text-white text-[10px] font-bold uppercase tracking-wider">Pinned Top</span>` : ''}
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${r.isPublished ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">
+                  ${r.isPublished ? 'Published' : 'Unpublished'}
+                </span>
+              </div>
+              <h3 class="font-bold text-sm truncate">${escapeHtml(r.title)}</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${formatDate(r.updatedAt)} &bull; ${formatBytes(r.size)} &bull; ${(r.links || []).filter((l) => l.included).length} links</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button data-action="view" data-id="${r.id}" class="px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 text-xs font-semibold">View</button>
+            ${!r.isPinned ? `<button data-action="pin" data-id="${r.id}" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-semibold">Pin Top</button>` : ''}
+            <button data-action="toggle-pub" data-id="${r.id}" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-semibold">${r.isPublished ? 'Unpublish' : 'Publish'}</button>
+            <button data-action="rename" data-id="${r.id}" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-semibold">Rename</button>
+            <button data-action="edit-links" data-id="${r.id}" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-semibold">Links</button>
+            <button data-action="delete" data-id="${r.id}" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('button[data-action]').forEach((btn) => {
+        btn.addEventListener('click', () => handleResumeCardAction(btn.dataset.action, btn.dataset.id));
+      });
+    }
+
+    async function handleResumeCardAction(action, id) {
+      const resume = state.resumes.find((r) => r.id === id);
+      if (!resume) return;
+
+      if (action === 'view') {
+        openResumeViewer({
+          id: state.user.uniqueId,
+          fullName: getFullName(state.user),
+          title: resume.title,
+          updatedAt: resume.updatedAt,
+          isPublished: true,
+          links: resume.links,
+          getBlob: () => idbGetPdf(resume.id),
+        });
+      } else if (action === 'pin') {
+        state.resumes.forEach((r) => { r.isPinned = r.id === id; });
+        saveState();
+        renderResumesList();
+        renderMyQrCard();
+        showToast(`"${resume.title}" pinned to top`, 'success');
+      } else if (action === 'toggle-pub') {
+        resume.isPublished = !resume.isPublished;
+        resume.updatedAt = Date.now();
+        saveState();
+        renderResumesList();
+        showToast(resume.isPublished ? 'Resume published' : 'Resume unpublished', 'info');
+      } else if (action === 'rename') {
+        openModal(`
+          <h3 class="text-base font-bold mb-3">Rename Release</h3>
+          <input id="modal-rename-input" type="text" maxlength="60" value="${escapeHtml(resume.title)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium mb-4" />
+          <div class="flex justify-end gap-2">
+            <button id="modal-cancel" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Cancel</button>
+            <button id="modal-save" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold">Save</button>
+          </div>
+        `);
+        document.getElementById('modal-cancel').onclick = closeModal;
+        document.getElementById('modal-save').onclick = () => {
+          const val = document.getElementById('modal-rename-input').value.trim();
+          if (!val) return;
+          resume.title = val;
+          resume.updatedAt = Date.now();
+          saveState();
+          closeModal();
+          renderResumesList();
+          renderMyQrCard();
+          showToast('Renamed', 'success');
+        };
+      } else if (action === 'edit-links') {
+        openEditLinksModal(resume);
+      } else if (action === 'delete') {
+        const others = state.resumes.filter((r) => r.id !== id);
+        const pickNextHtml = resume.isPinned && others.length > 0
+          ? `
+            <div class="mb-3">
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Choose next resume to pin:</label>
+              <select id="modal-next-pin" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
+                ${others.map((o) => `<option value="${o.id}">${escapeHtml(o.title)}</option>`).join('')}
+              </select>
+            </div>
+          `
+          : '';
+        openModal(`
+          <h3 class="text-base font-bold text-rose-600 mb-2">Delete "${escapeHtml(resume.title)}"?</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">This removes the PDF and its links from this device.</p>
+          ${pickNextHtml}
+          <div class="flex justify-end gap-2">
+            <button id="modal-cancel" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Cancel</button>
+            <button id="modal-confirm-delete" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Delete</button>
+          </div>
+        `);
+        document.getElementById('modal-cancel').onclick = closeModal;
+        document.getElementById('modal-confirm-delete').onclick = async () => {
+          const nextPinEl = document.getElementById('modal-next-pin');
+          const nextPinId = nextPinEl ? nextPinEl.value : null;
+          await idbDeletePdf(id).catch(() => {});
+          state.resumes = state.resumes.filter((r) => r.id !== id);
+          if (nextPinId) {
+            state.resumes.forEach((r) => { r.isPinned = r.id === nextPinId; });
+          } else if (state.resumes.length > 0 && !state.resumes.some((r) => r.isPinned)) {
+            state.resumes[0].isPinned = true;
+          }
+          saveState();
+          closeModal();
+          renderResumesList();
+          renderUploadGate();
+          renderMyQrCard();
+          showToast('Resume deleted', 'info');
+        };
+      }
+    }
+
+    function openEditLinksModal(resume) {
+      const linksCopy = JSON.parse(JSON.stringify(resume.links || []));
+      function renderModal() {
+        openModal(`
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold">Edit Links</h3>
+            <button id="modal-close-x" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold">&times;</button>
+          </div>
+          <div id="edit-links-container" class="space-y-2 mb-3 max-h-[45dvh] overflow-y-auto">
+            ${linksCopy.length === 0 ? `<p class="text-xs text-slate-400 text-center py-4">No links saved yet.</p>` : linksCopy.map((l, idx) => `
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" data-toggle="${idx}" ${l.included ? 'checked' : ''} class="w-4 h-4 rounded text-brand-600" />
+                  <input type="text" data-label="${idx}" value="${escapeHtml(l.label)}" class="flex-1 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+                  <button data-del="${idx}" class="text-xs text-rose-500 font-bold px-1">&times;</button>
+                </div>
+                <input type="text" data-url="${idx}" value="${escapeHtml(l.url)}" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-mono" />
+              </div>
+            `).join('')}
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5 mb-3">
+            <input id="edit-add-label" type="text" placeholder="New Link Label" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+            <div class="flex gap-1.5">
+              <input id="edit-add-url" type="text" placeholder="https://... or email" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <button id="btn-edit-add-link" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-bold">Add</button>
+            </div>
+          </div>
+          <button id="btn-edit-links-save" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Save Changes</button>
+        `);
+
+        document.getElementById('modal-close-x').onclick = closeModal;
+        document.querySelectorAll('[data-toggle]').forEach((el) => {
+          el.onchange = () => { linksCopy[Number(el.dataset.toggle)].included = el.checked; };
+        });
+        document.querySelectorAll('[data-label]').forEach((el) => {
+          el.oninput = () => { linksCopy[Number(el.dataset.label)].label = el.value; };
+        });
+        document.querySelectorAll('[data-url]').forEach((el) => {
+          el.oninput = () => { linksCopy[Number(el.dataset.url)].url = el.value; };
+        });
+        document.querySelectorAll('[data-del]').forEach((el) => {
+          el.onclick = () => { linksCopy.splice(Number(el.dataset.del), 1); renderModal(); };
+        });
+        document.getElementById('btn-edit-add-link').onclick = () => {
+          const lbl = document.getElementById('edit-add-label').value.trim();
+          const rawUrl = document.getElementById('edit-add-url').value.trim();
+          const normalized = normalizeAndValidateUrl(rawUrl);
+          if (!normalized) {
+            showToast('Only http, https, mailto, and tel links are allowed', 'error');
+            return;
+          }
+          linksCopy.push({ label: lbl || inferLinkLabel(normalized), url: normalized, included: true, status: 'ok' });
+          renderModal();
+        };
+        document.getElementById('btn-edit-links-save').onclick = () => {
+          const cleaned = [];
+          for (const item of linksCopy) {
+            const norm = normalizeAndValidateUrl(item.url);
+            if (norm) cleaned.push({ ...item, label: item.label.trim() || inferLinkLabel(norm), url: norm });
+          }
+          resume.links = cleaned;
+          resume.updatedAt = Date.now();
+          saveState();
+          closeModal();
+          renderResumesList();
+          showToast('Links updated', 'success');
+        };
+      }
+      renderModal();
+    }
+
+    /* =====================================================================
+     * TAB 2: ADD NEW RELEASE (PDF MAGIC-BYTE VALIDATION & LINK EXTRACTION)
+     * ===================================================================== */
+    function renderUploadGate() {
+      const gateEl = document.getElementById('upload-gate-card');
+      const pickEl = document.getElementById('upload-step-pick');
+      const pillEl = document.getElementById('upload-quota-pill');
+      const count = state.resumes.length;
+      pillEl.textContent = `${count} / ${MAX_RESUMES}`;
+
+      if (count >= MAX_RESUMES) {
+        gateEl.classList.remove('hidden');
+        pickEl.classList.add('hidden');
+        gateEl.innerHTML = `
+          <div class="p-5 rounded-3xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center space-y-2">
+            <p class="text-sm font-extrabold">Maximum ${MAX_RESUMES} / ${MAX_RESUMES} Resumes Reached</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Delete an older resume in My Resumes to upload a new release.</p>
+          </div>
+        `;
+        return;
+      }
+
+      gateEl.classList.add('hidden');
+      if (!draftUpload) {
+        pickEl.classList.remove('hidden');
+      }
+    }
+
+    function normalizeAndValidateUrl(raw) {
+      let s = String(raw || '').trim();
+      if (!s) return null;
+      const lower = s.toLowerCase();
+      if (lower.startsWith('javascript:') || lower.startsWith('data:') || lower.startsWith('vbscript:') || lower.startsWith('file:')) {
+        return null;
+      }
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) {
+        return `mailto:${s}`;
+      }
+      if (lower.startsWith('mailto:') || lower.startsWith('tel:')) {
+        return s;
+      }
+      if (!/^https?:\/\//i.test(s)) {
+        if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(s)) {
+          s = `https://${s}`;
+        } else {
+          return null;
+        }
+      }
+      try {
+        const u = new URL(s);
+        if (u.protocol === 'http:' || u.protocol === 'https:') return u.href;
+      } catch {}
+      return null;
+    }
+
+    function inferLinkLabel(url) {
+      const lower = url.toLowerCase();
+      if (lower.startsWith('mailto:')) return 'Email';
+      if (lower.startsWith('tel:')) return 'Phone';
+      if (lower.includes('github.com')) return 'GitHub';
+      if (lower.includes('linkedin.com')) return 'LinkedIn';
+      if (lower.includes('behance.net')) return 'Behance';
+      if (lower.includes('dribbble.com')) return 'Dribbble';
+      if (lower.includes('youtube.com') || lower.includes('youtu.be')) return 'YouTube';
+      try {
+        return new URL(url).hostname.replace(/^www\./, '');
+      } catch {
+        return 'Link';
+      }
+    }
+
+    async function validatePdfMagicBytes(file) {
+      const header = await file.slice(0, 5).arrayBuffer();
+      const bytes = new Uint8Array(header);
+      return bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46 && bytes[4] === 0x2D;
+    }
+
+    async function extractLinksFromPdf(arrayBuffer, onProgress) {
+      const foundMap = new Map();
+      const addCandidate = (raw) => {
+        const norm = normalizeAndValidateUrl(raw);
+        if (norm && !foundMap.has(norm)) {
+          foundMap.set(norm, { label: inferLinkLabel(norm), url: norm, included: true, status: 'checking' });
+        }
+      };
+
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const total = pdf.numPages;
+      for (let i = 1; i <= total; i++) {
+        if (uploadCancelled) throw new Error('CANCELLED');
+        const page = await pdf.getPage(i);
+
+        const annots = await page.getAnnotations();
+        for (const a of annots) {
+          if (a.url) addCandidate(a.url);
+          if (a.unsafeUrl) addCandidate(a.unsafeUrl);
+        }
+
+        const textContent = await page.getTextContent();
+        const text = textContent.items.map((it) => it.str).join(' ');
+        const urlRegex = /(?:https?:\/\/|www\.)[^\s<>"')]+|(?:github\.com|linkedin\.com|behance\.net|dribbble\.com|x\.com|twitter\.com|medium\.com|notion\.site|vercel\.app|netlify\.app)\/[^\s<>"')]+/gi;
+        const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+        (text.match(urlRegex) || []).forEach((m) => addCandidate(m.replace(/[.,;)]+$/, '')));
+        (text.match(emailRegex) || []).forEach((m) => addCandidate(m));
+
+        onProgress(Math.round(35 + (i / total) * 60));
+      }
+      return Array.from(foundMap.values());
+    }
+
+    function runLinkHealthChecks(links) {
+      links.forEach((link) => {
+        if (!link.url.startsWith('http')) {
+          link.status = 'ok';
+          return;
+        }
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 5000);
+        fetch(link.url, { mode: 'no-cors', signal: ctrl.signal })
+          .then(() => { link.status = 'ok'; renderExtractedLinks(); })
+          .catch(() => { link.status = 'warn'; renderExtractedLinks(); })
+          .finally(() => clearTimeout(t));
+      });
+    }
+
+    function resetUploadUi() {
+      draftUpload = null;
+      uploadCancelled = false;
+      document.getElementById('pdf-file-input').value = '';
+      document.getElementById('upload-error-box').classList.add('hidden');
+      document.getElementById('upload-step-progress').classList.add('hidden');
+      document.getElementById('upload-step-review').classList.add('hidden');
+      document.getElementById('manual-link-form').classList.add('hidden');
+      renderUploadGate();
+    }
+
+    function renderExtractedLinks() {
+      if (!draftUpload) return;
+      const listEl = document.getElementById('extracted-links-list');
+      const links = draftUpload.links;
+      document.getElementById('review-links-found').textContent = `We found ${links.length} link${links.length === 1 ? '' : 's'}`;
+
+      if (links.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl">No links detected (e.g. scanned PDF). Tap "+ Add Link Manually" above.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = links.map((l, idx) => `
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="flex items-center gap-2">
+            <input type="checkbox" data-idx="${idx}" class="draft-link-toggle w-4 h-4 rounded text-brand-600" ${l.included ? 'checked' : ''} />
+            <input type="text" data-idx="${idx}" value="${escapeHtml(l.label)}" class="draft-link-label flex-1 px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+            ${l.status === 'warn' ? `<span title="Link unreachable or timed out" class="text-amber-500 text-xs font-bold">&#9888;</span>` : ''}
+            <button data-idx="${idx}" class="draft-link-up px-1.5 text-xs text-slate-400 hover:text-brand-600" ${idx === 0 ? 'disabled' : ''}>&uarr;</button>
+            <button data-idx="${idx}" class="draft-link-down px-1.5 text-xs text-slate-400 hover:text-brand-600" ${idx === links.length - 1 ? 'disabled' : ''}>&darr;</button>
+            <button data-idx="${idx}" class="draft-link-del px-1.5 text-xs text-rose-500 font-bold">&times;</button>
+          </div>
+          <input type="text" data-idx="${idx}" value="${escapeHtml(l.url)}" class="draft-link-url w-full px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-mono text-slate-600 dark:text-slate-300" />
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('.draft-link-toggle').forEach((el) => {
+        el.onchange = () => { draftUpload.links[Number(el.dataset.idx)].included = el.checked; };
+      });
+      listEl.querySelectorAll('.draft-link-label').forEach((el) => {
+        el.oninput = () => { draftUpload.links[Number(el.dataset.idx)].label = el.value; };
+      });
+      listEl.querySelectorAll('.draft-link-url').forEach((el) => {
+        el.oninput = () => { draftUpload.links[Number(el.dataset.idx)].url = el.value; };
+      });
+      listEl.querySelectorAll('.draft-link-up').forEach((el) => {
+        el.onclick = () => {
+          const i = Number(el.dataset.idx);
+          if (i > 0) { [links[i - 1], links[i]] = [links[i], links[i - 1]]; renderExtractedLinks(); }
+        };
+      });
+      listEl.querySelectorAll('.draft-link-down').forEach((el) => {
+        el.onclick = () => {
+          const i = Number(el.dataset.idx);
+          if (i < links.length - 1) { [links[i + 1], links[i]] = [links[i], links[i + 1]]; renderExtractedLinks(); }
+        };
+      });
+      listEl.querySelectorAll('.draft-link-del').forEach((el) => {
+        el.onclick = () => { links.splice(Number(el.dataset.idx), 1); renderExtractedLinks(); };
+      });
+    }
+
+    async function handleSelectedPdfFile(file) {
+      if (!file) return;
+      const errBox = document.getElementById('upload-error-box');
+      const errText = document.getElementById('upload-error-text');
+      errBox.classList.add('hidden');
+
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        errText.textContent = `File is ${formatBytes(file.size)}. Maximum allowed size is 5 MB.`;
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      uploadCancelled = false;
+      document.getElementById('upload-step-pick').classList.add('hidden');
+      document.getElementById('upload-step-progress').classList.remove('hidden');
+      const setProg = (pct, label) => {
+        document.getElementById('upload-progress-bar').style.width = `${pct}%`;
+        document.getElementById('upload-progress-pct').textContent = `${pct}%`;
+        if (label) document.getElementById('upload-progress-label').textContent = label;
+      };
+
+      try {
+        setProg(15, 'Verifying PDF magic bytes...');
+        const isRealPdf = await validatePdfMagicBytes(file);
+        if (!isRealPdf) throw new Error('NOT_PDF');
+
+        setProg(30, 'Reading PDF & extracting links...');
+        const buf = await file.arrayBuffer();
+        const links = await extractLinksFromPdf(buf.slice(0), (p) => setProg(p));
+
+        setProg(100, 'Done!');
+        const defaultTitle = file.name.replace(/\.pdf$/i, '').slice(0, 60) || 'My Resume';
+        draftUpload = { file, fileName: file.name, size: file.size, links };
+
+        document.getElementById('upload-step-progress').classList.add('hidden');
+        document.getElementById('upload-step-review').classList.remove('hidden');
+        document.getElementById('review-file-name').textContent = file.name;
+        document.getElementById('input-release-title').value = defaultTitle;
+        renderExtractedLinks();
+        runLinkHealthChecks(draftUpload.links);
+      } catch (err) {
+        document.getElementById('upload-step-progress').classList.add('hidden');
+        document.getElementById('upload-step-pick').classList.remove('hidden');
+        if (err && err.message === 'CANCELLED') {
+          showToast('Upload cancelled', 'info');
+        } else if (err && err.message === 'NOT_PDF') {
+          errText.textContent = 'Invalid file. Please upload a real PDF document.';
+          errBox.classList.remove('hidden');
+        } else {
+          errText.textContent = 'Could not read PDF. Ensure it is not password-protected or corrupted.';
+          errBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    document.getElementById('pdf-file-input').addEventListener('change', (e) => {
+      handleSelectedPdfFile(e.target.files[0]);
+    });
+    document.getElementById('btn-upload-retry').addEventListener('click', () => {
+      document.getElementById('pdf-file-input').click();
+    });
+    document.getElementById('btn-upload-cancel').addEventListener('click', () => {
+      uploadCancelled = true;
+    });
+    document.getElementById('btn-upload-reset').addEventListener('click', resetUploadUi);
+
+    document.getElementById('btn-toggle-manual-link').addEventListener('click', () => {
+      document.getElementById('manual-link-form').classList.toggle('hidden');
+    });
+    document.getElementById('btn-manual-link-cancel').addEventListener('click', () => {
+      document.getElementById('manual-link-form').classList.add('hidden');
+    });
+    document.getElementById('btn-manual-link-add').addEventListener('click', () => {
+      if (!draftUpload) return;
+      const lbl = document.getElementById('manual-link-label').value.trim();
+      const rawUrl = document.getElementById('manual-link-url').value.trim();
+      const errEl = document.getElementById('manual-link-error');
+      const norm = normalizeAndValidateUrl(rawUrl);
+      if (!norm) {
+        errEl.textContent = 'Enter a valid http, https, mailto, or tel link (javascript: is blocked).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      draftUpload.links.push({ label: lbl || inferLinkLabel(norm), url: norm, included: true, status: 'ok' });
+      document.getElementById('manual-link-label').value = '';
+      document.getElementById('manual-link-url').value = '';
+      document.getElementById('manual-link-form').classList.add('hidden');
+      renderExtractedLinks();
+    });
+
+    document.getElementById('btn-publish-release').addEventListener('click', async () => {
+      if (isPublishing || !draftUpload) return;
+      if (state.resumes.length >= MAX_RESUMES) {
+        renderUploadGate();
+        return;
+      }
+
+      const title = document.getElementById('input-release-title').value.trim();
+      if (!title) {
+        showToast('Please enter a release title', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-publish-release');
+      isPublishing = true;
+      btn.disabled = true;
+      btn.textContent = 'Publishing...';
+
+      try {
+        const cleanedLinks = [];
+        for (const item of draftUpload.links) {
+          const norm = normalizeAndValidateUrl(item.url);
+          if (norm) {
+            cleanedLinks.push({
+              label: (item.label || '').trim() || inferLinkLabel(norm),
+              url: norm,
+              included: Boolean(item.included),
+              status: item.status || 'ok',
+            });
+          }
+        }
+
+        const id = `res_${Date.now()}_${generateUniqueId(4)}`;
+        await idbPutPdf(id, draftUpload.file);
+
+        const isFirst = state.resumes.length === 0;
+        const now = Date.now();
+        state.resumes.unshift({
+          id,
+          title,
+          fileName: draftUpload.fileName,
+          size: draftUpload.size,
+          createdAt: now,
+          updatedAt: now,
+          isPinned: isFirst,
+          isPublished: true,
+          links: cleanedLinks,
+        });
+        saveState();
+        resetUploadUi();
+        triggerHaptic('success');
+        showToast(isFirst ? 'Published & auto-pinned to your QR!' : 'Release published!', 'success');
+        switchTab('resumes');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to save resume locally.', 'error');
+      } finally {
+        isPublishing = false;
+        btn.disabled = false;
+        btn.textContent = 'Publish Release';
+      }
+    });
+
+    /* =====================================================================
+     * TAB 3: SHARE & VIEW (MY QR + CAMERA SCANNER + DEMO + RECENTS)
+     * ===================================================================== */
+    function setShareSubView(view) {
+      const isQr = view === 'qr';
+      if (isQr && isScanning) stopQrScanner();
+      document.getElementById('share-my-qr').classList.toggle('hidden', !isQr);
+      document.getElementById('share-view-someone').classList.toggle('hidden', isQr);
+
+      const segQr = document.getElementById('seg-my-qr');
+      const segView = document.getElementById('seg-view-someone');
+      segQr.className = isQr
+        ? 'py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-700 shadow-sm transition'
+        : 'py-2.5 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 transition';
+      segView.className = !isQr
+        ? 'py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-700 shadow-sm transition'
+        : 'py-2.5 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 transition';
+    }
+
+    document.getElementById('seg-my-qr').addEventListener('click', () => setShareSubView('qr'));
+    document.getElementById('seg-view-someone').addEventListener('click', () => setShareSubView('view'));
+
+    function getMyShareUrl() {
+      const base = window.location.href.split('#')[0];
+      return `${base}#r=${state.user ? state.user.uniqueId : ''}`;
+    }
+
+    function renderMyQrCard() {
+      if (!state.user) return;
+      document.getElementById('qr-card-name').textContent = getFullName(state.user);
+      document.getElementById('qr-card-id').textContent = state.user.uniqueId;
+
+      const pinned = state.resumes.find((r) => r.isPinned);
+      document.getElementById('qr-pinned-title').textContent = pinned
+        ? `${pinned.title}${pinned.isPublished ? '' : ' (Unpublished)'}`
+        : 'None yet';
+
+      const qrEl = document.getElementById('my-qr-code');
+      qrEl.innerHTML = '';
+      try {
+        new QRCode(qrEl, {
+          text: getMyShareUrl(),
+          width: 180,
+          height: 180,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H,
+        });
+      } catch {}
+    }
+
+    document.getElementById('btn-max-brightness').addEventListener('click', async () => {
+      maxBrightnessOn = !maxBrightnessOn;
+      const card = document.getElementById('qr-card-container');
+      const label = document.getElementById('max-brightness-label');
+      if (maxBrightnessOn) {
+        card.style.filter = 'brightness(1.22) contrast(1.08)';
+        label.textContent = 'Restore';
+        await requestWakeLock();
+        showToast('Max brightness & screen wake lock enabled', 'info');
+      } else {
+        card.style.filter = '';
+        label.textContent = 'Max Brightness';
+        await releaseWakeLock();
+      }
+    });
+
+    document.getElementById('btn-copy-id').addEventListener('click', () => {
+      if (!state.user) return;
+      copyTextToClipboard(state.user.uniqueId);
+      triggerHaptic('light');
+      showToast(`Copied ID: ${state.user.uniqueId}`, 'success');
+    });
+
+    document.getElementById('btn-share-link').addEventListener('click', async () => {
+      if (!state.user) return;
+      const url = getMyShareUrl();
+      const text = `View ${getFullName(state.user)}'s resume (ID: ${state.user.uniqueId})`;
+      if (navigator.share) {
+        try { await navigator.share({ title: `${getFullName(state.user)} — ${APP_NAME}`, text, url }); return; } catch {}
+      }
+      copyTextToClipboard(url);
+      showToast('Share link copied to clipboard', 'success');
+    });
+
+    document.getElementById('btn-save-qr-png').addEventListener('click', () => {
+      const box = document.getElementById('my-qr-code');
+      const canvas = box.querySelector('canvas');
+      const img = box.querySelector('img');
+      const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+      if (!dataUrl) {
+        showToast('QR image not ready yet', 'error');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `${APP_NAME}-QR-${state.user ? state.user.uniqueId : 'ID'}.png`;
+      a.click();
+      showToast('QR code saved as PNG', 'success');
+    });
+
+    // Camera QR Scanner
+    async function stopQrScanner() {
+      if (html5QrCode && isScanning) {
+        try { await html5QrCode.stop(); } catch {}
+        try { html5QrCode.clear(); } catch {}
+      }
+      isScanning = false;
+      document.getElementById('qr-reader').classList.add('hidden');
+      document.getElementById('btn-toggle-scanner').textContent = 'Start Camera';
+    }
+
+    document.getElementById('btn-toggle-scanner').addEventListener('click', async () => {
+      if (isScanning) {
+        await stopQrScanner();
+        return;
+      }
+      const statusEl = document.getElementById('scanner-status');
+      if (!window.Html5Qrcode) {
+        statusEl.textContent = 'QR scanner library unavailable offline. Type the 8-character ID below.';
+        return;
+      }
+      document.getElementById('qr-reader').classList.remove('hidden');
+      document.getElementById('btn-toggle-scanner').textContent = 'Stop Camera';
+      statusEl.textContent = 'Requesting camera permission...';
+
+      try {
+        html5QrCode = new Html5Qrcode('qr-reader');
+        isScanning = true;
+        await html5QrCode.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 210, height: 210 } },
+          async (decodedText) => {
+            await stopQrScanner();
+            const match = decodedText.match(/(?:\/r\/|#r=)([A-Z0-9]{6,12})/i);
+            const id = match ? match[1].toUpperCase() : decodedText.trim().toUpperCase();
+            lookupCandidateById(id);
+          }
+        );
+        statusEl.textContent = 'Scanning... Align the QR code inside the box.';
+      } catch {
+        isScanning = false;
+        document.getElementById('qr-reader').classList.add('hidden');
+        document.getElementById('btn-toggle-scanner').textContent = 'Start Camera';
+        statusEl.textContent = 'Camera permission denied or unavailable. Enable camera in device settings or type the ID below.';
+      }
+    });
+
+    // Built-in Demo PDF generator (valid minimal PDF bytes)
+    function createDemoPdfBlob() {
+      const pdfStr = `%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
+4 0 obj << /Length 265 >> stream
+BT
+/F1 24 Tf 50 720 Td (AARAV SHARMA) Tj
+/F1 12 Tf 0 -28 Td (Senior Full-Stack & Mobile Engineer  |  Hyderabad, India) Tj
+0 -30 Td (SUMMARY: 6+ years building Android, iOS, and TypeScript apps.) Tj
+0 -24 Td (SKILLS: React Native, TypeScript, Node.js, SQL, PWA.) Tj
+0 -24 Td (LINKS: Tap the clickable link bar above to visit GitHub & Portfolio.) Tj
+ET
+endstream endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000557 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+627
+%%EOF`;
+      return new Blob([pdfStr], { type: 'application/pdf' });
+    }
+
+    function lookupCandidateById(rawId) {
+      const id = String(rawId || '').trim().toUpperCase();
+      if (!id) {
+        showToast('Enter an 8-character ID', 'error');
+        return;
+      }
+
+      if (id === DEMO_ID) {
+        showCandidatePreviewModal({
+          id: DEMO_ID,
+          fullName: 'Aarav Sharma',
+          title: 'Senior Mobile Engineer 2026',
+          updatedAt: Date.now() - 86400000 * 2,
+          isPublished: true,
+          links: [
+            { label: 'GitHub', url: 'https://github.com', included: true },
+            { label: 'LinkedIn', url: 'https://linkedin.com', included: true },
+            { label: 'Email', url: 'mailto:aarav.sharma@example.com', included: true },
+          ],
+          getBlob: async () => createDemoPdfBlob(),
+        });
+        return;
+      }
+
+      if (state.user && id === state.user.uniqueId) {
+        const pinned = state.resumes.find((r) => r.isPinned);
+        if (!pinned || !pinned.isPublished) {
+          showToast('No published pinned resume found for this ID.', 'error');
+          return;
+        }
+        showCandidatePreviewModal({
+          id: state.user.uniqueId,
+          fullName: getFullName(state.user),
+          title: pinned.title,
+          updatedAt: pinned.updatedAt,
+          isPublished: true,
+          links: pinned.links,
+          getBlob: () => idbGetPdf(pinned.id),
+        });
+        return;
+      }
+
+      showToast(`ID "${id}" not found locally. Try ${DEMO_ID} or your own ID.`, 'error');
+    }
+
+    function showCandidatePreviewModal(candidate) {
+      openModal(`
+        <div class="text-center space-y-3">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center font-extrabold text-xl">
+            ${escapeHtml((candidate.fullName || 'C').charAt(0).toUpperCase())}
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold">${escapeHtml(candidate.fullName)}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(candidate.title)} &bull; <span class="font-mono font-bold">${escapeHtml(candidate.id)}</span></p>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button id="modal-cancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Cancel</button>
+            <button id="modal-open-resume" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold shadow">Open Resume</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('modal-cancel').onclick = closeModal;
+      document.getElementById('modal-open-resume').onclick = () => {
+        closeModal();
+        saveRecentId(candidate);
+        openResumeViewer(candidate);
+      };
+    }
+
+    function saveRecentId(candidate) {
+      state.recentIds = [
+        { id: candidate.id, fullName: candidate.fullName, title: candidate.title, viewedAt: Date.now() },
+        ...state.recentIds.filter((r) => r.id !== candidate.id),
+      ].slice(0, 10);
+      saveState();
+      renderRecentIds();
+    }
+
+    function renderRecentIds() {
+      const listEl = document.getElementById('recent-ids-list');
+      const clearBtn = document.getElementById('btn-clear-recents');
+      clearBtn.classList.toggle('hidden', state.recentIds.length === 0);
+
+      if (state.recentIds.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">No recent IDs viewed yet.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = state.recentIds.map((r) => `
+        <button data-recent-id="${escapeHtml(r.id)}" class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-left hover:border-brand-500 transition">
+          <div class="min-w-0">
+            <p class="text-xs font-bold truncate">${escapeHtml(r.fullName)}</p>
+            <p class="text-[11px] text-slate-500 truncate">${escapeHtml(r.title)}</p>
+          </div>
+          <span class="font-mono text-xs font-extrabold text-brand-600 dark:text-brand-400 shrink-0 ml-2">${escapeHtml(r.id)}</span>
+        </button>
+      `).join('');
+
+      listEl.querySelectorAll('[data-recent-id]').forEach((btn) => {
+        btn.onclick = () => lookupCandidateById(btn.dataset.recentId);
+      });
+    }
+
+    document.getElementById('btn-lookup-id').addEventListener('click', () => {
+      lookupCandidateById(document.getElementById('input-lookup-id').value);
+    });
+    document.getElementById('btn-try-demo').addEventListener('click', () => lookupCandidateById(DEMO_ID));
+    document.getElementById('btn-clear-recents').addEventListener('click', () => {
+      state.recentIds = [];
+      saveState();
+      renderRecentIds();
+    });
+
+    /* =====================================================================
+     * RESUME VIEWER (PDF.JS + PINCH ZOOM + LINKS BAR + DOWNLOAD/REPORT)
+     * ===================================================================== */
+    async function openResumeViewer(candidate) {
+      const screen = document.getElementById('screen-viewer');
+      const container = document.getElementById('viewer-canvas-container');
+      screen.classList.remove('hidden');
+      pushOverlayHistory('viewer');
+
+      document.getElementById('viewer-candidate-name').textContent = candidate.fullName;
+      document.getElementById('viewer-resume-title').textContent = candidate.title;
+      document.getElementById('viewer-updated-date').textContent = `Updated on ${formatDate(candidate.updatedAt)}`;
+
+      const linksWrapper = document.getElementById('viewer-links-wrapper');
+      const linksBar = document.getElementById('viewer-links-bar');
+      const activeLinks = (candidate.links || []).filter((l) => l.included !== false);
+      if (activeLinks.length > 0) {
+        linksWrapper.classList.remove('hidden');
+        linksBar.innerHTML = activeLinks.map((l) => `
+          <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-brand-600 dark:text-brand-400 shadow-xs hover:bg-brand-50 dark:hover:bg-brand-900/30 transition">
+            ${escapeHtml(l.label)} &nearr;
+          </a>
+        `).join('');
+      } else {
+        linksWrapper.classList.add('hidden');
+      }
+
+      container.innerHTML = `<div class="w-full max-w-[360px] h-[480px] rounded-2xl skeleton"></div>`;
+      viewerState.targetId = candidate.id;
+      viewerState.currentFileName = `${candidate.fullName.replace(/\s+/g, '_')}_Resume.pdf`;
+
+      try {
+        const blob = await candidate.getBlob();
+        if (!blob) throw new Error('PDF not found in local storage.');
+        viewerState.currentBlob = blob;
+        const buf = await blob.arrayBuffer();
+        viewerState.pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+        viewerState.scale = 1.0;
+        await renderViewerPages();
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = `<div class="p-6 text-center text-xs text-rose-500 font-semibold">Could not render PDF. Please re-upload or try again.</div>`;
+      }
+    }
+
+    async function renderViewerPages() {
+      if (!viewerState.pdfDoc) return;
+      const container = document.getElementById('viewer-canvas-container');
+      container.innerHTML = '';
+      document.getElementById('viewer-zoom-label').textContent = `${Math.round(viewerState.scale * 100)}%`;
+
+      const availableWidth = Math.max(280, container.clientWidth - 24);
+      for (let i = 1; i <= viewerState.pdfDoc.numPages; i++) {
+        const page = await viewerState.pdfDoc.getPage(i);
+        const unscaled = page.getViewport({ scale: 1 });
+        const fitScale = availableWidth / unscaled.width;
+        const viewport = page.getViewport({ scale: fitScale * viewerState.scale });
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(viewport.width * dpr);
+        canvas.height = Math.floor(viewport.height * dpr);
+        canvas.style.width = `${viewport.width}px`;
+        canvas.style.height = `${viewport.height}px`;
+        canvas.className = 'rounded-xl shadow-md bg-white';
+        container.appendChild(canvas);
+
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+      }
+    }
+
+    document.getElementById('btn-viewer-close').addEventListener('click', () => {
+      document.getElementById('screen-viewer').classList.add('hidden');
+      viewerState.pdfDoc = null;
+    });
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      viewerState.scale = Math.min(2.5, Number((viewerState.scale + 0.25).toFixed(2)));
+      renderViewerPages();
+    });
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      viewerState.scale = Math.max(0.5, Number((viewerState.scale - 0.25).toFixed(2)));
+      renderViewerPages();
+    });
+    document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+      viewerState.scale = 1.0;
+      renderViewerPages();
+    });
+
+    // Two-finger pinch-to-zoom on PDF viewer
+    const viewerContainer = document.getElementById('viewer-canvas-container');
+    viewerContainer.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinchStartDist = Math.hypot(dx, dy);
+        pinchStartScale = viewerState.scale;
+      }
+    }, { passive: true });
+    viewerContainer.addEventListener('touchend', (e) => {
+      if (pinchStartDist > 0 && e.touches.length < 2) {
+        pinchStartDist = 0;
+      }
+    }, { passive: true });
+    viewerContainer.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        const next = Math.min(2.5, Math.max(0.5, Number((pinchStartScale * (dist / pinchStartDist)).toFixed(2))));
+        if (Math.abs(next - viewerState.scale) >= 0.15) {
+          viewerState.scale = next;
+          renderViewerPages();
+        }
+      }
+    }, { passive: true });
+
+    document.getElementById('btn-viewer-download').addEventListener('click', () => {
+      if (!viewerState.currentBlob) return;
+      const url = URL.createObjectURL(viewerState.currentBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = viewerState.currentFileName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      showToast('Downloading PDF...', 'success');
+    });
+
+    document.getElementById('btn-viewer-share').addEventListener('click', async () => {
+      const base = window.location.href.split('#')[0];
+      const url = `${base}#r=${viewerState.targetId || ''}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: `${APP_NAME} — ${viewerState.targetId}`, url }); return; } catch {}
+      }
+      copyTextToClipboard(url);
+      showToast('Resume link copied', 'success');
+    });
+
+    document.getElementById('btn-viewer-report').addEventListener('click', () => {
+      const last = state.reports[0];
+      if (last && Date.now() - last.timestamp < REPORT_COOLDOWN_MS) {
+        showToast('Please wait 60 seconds before submitting another report.', 'error');
+        return;
+      }
+      openModal(`
+        <h3 class="text-base font-bold mb-2">Report Abuse / Legal Violation</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Flag phishing links, copyright infringement, fake credentials, or sensitive data exposure. Urgent legal notices can also be emailed to <span class="font-semibold">${escapeHtml(GRIEVANCE_EMAIL)}</span>.</p>
+        <select id="report-reason" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold mb-2.5">
+          <option value="Phishing / Malicious External Link">Phishing / Malicious External Link</option>
+          <option value="Copyright / Trademark Infringement">Copyright / Trademark Infringement</option>
+          <option value="Fake / Fraudulent Credentials">Fake / Fraudulent Credentials</option>
+          <option value="Sensitive Personal Data Exposure">Sensitive Personal Data Exposure (Aadhaar/PAN/Bank)</option>
+          <option value="Inappropriate / Unlawful Content">Inappropriate / Unlawful Content</option>
+          <option value="Other">Other</option>
+        </select>
+        <textarea id="report-note" rows="3" maxlength="250" placeholder="Optional details..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs mb-3"></textarea>
+        <div class="flex justify-end gap-2">
+          <button id="modal-cancel" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Cancel</button>
+          <button id="modal-submit-report" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Submit Report</button>
+        </div>
+      `);
+      document.getElementById('modal-cancel').onclick = closeModal;
+      document.getElementById('modal-submit-report').onclick = () => {
+        state.reports.unshift({
+          targetId: viewerState.targetId,
+          reason: document.getElementById('report-reason').value,
+          note: document.getElementById('report-note').value.trim(),
+          timestamp: Date.now(),
+        });
+        saveState();
+        closeModal();
+        showToast('Report logged. Thank you.', 'success');
+      };
+    });
+
+    /* =====================================================================
+     * SETTINGS SCREEN (UNRESTRICTED NAME EDIT, THEME, LEGAL CENTER, CLEAR DATA)
+     * ===================================================================== */
+    function openSettingsScreen() {
+      if (!state.user) return;
+      document.getElementById('screen-settings').classList.remove('hidden');
+      pushOverlayHistory('settings');
+
+      document.getElementById('settings-first-name').value = state.user.firstName || '';
+      document.getElementById('settings-last-name').value = state.user.lastName || '';
+      document.getElementById('settings-version').textContent = APP_VERSION;
+
+      const legalBadge = document.getElementById('settings-legal-badge');
+      if (state.user.legalAcceptedAt) {
+        legalBadge.textContent = `Accepted ${formatDate(state.user.legalAcceptedAt)}`;
+      } else {
+        legalBadge.textContent = LEGAL_POLICY_VERSION;
+      }
+    }
+
+    document.getElementById('btn-open-settings').addEventListener('click', openSettingsScreen);
+    document.getElementById('btn-settings-close').addEventListener('click', () => {
+      document.getElementById('screen-settings').classList.add('hidden');
+    });
+
+    document.getElementById('btn-settings-save-profile').addEventListener('click', () => {
+      if (!state.user) return;
+      const f = document.getElementById('settings-first-name').value.trim();
+      const l = document.getElementById('settings-last-name').value.trim();
+      if (!f || !l) {
+        showToast('Enter both First Name and Last Name', 'error');
+        return;
+      }
+      state.user.firstName = f;
+      state.user.lastName = l;
+      saveState();
+      renderMyQrCard();
+      triggerHaptic('success');
+      showToast('Name updated!', 'success');
+    });
+
+    document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      saveState();
+    });
+
+    document.getElementById('btn-install-app').addEventListener('click', openInstallGuideModal);
+    document.getElementById('btn-open-terms').addEventListener('click', () => showLegalModal('terms'));
+    document.getElementById('btn-open-privacy').addEventListener('click', () => showLegalModal('privacy'));
+    document.getElementById('btn-open-aup').addEventListener('click', () => showLegalModal('aup'));
+    document.getElementById('btn-open-grievance').addEventListener('click', () => showLegalModal('grievance'));
+    document.getElementById('btn-open-licenses').addEventListener('click', () => showLegalModal('licenses'));
+    document.getElementById('btn-download-legal-pack').addEventListener('click', downloadFullLegalPack);
+
+    document.getElementById('btn-delete-account').addEventListener('click', () => {
+      openModal(`
+        <h3 class="text-base font-bold text-rose-600 mb-2">Reset App &amp; Clear All Data?</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">This permanently deletes your profile, QR ID, and all stored PDF resumes from this device.</p>
+        <div class="flex justify-end gap-2">
+          <button id="modal-cancel" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Cancel</button>
+          <button id="modal-confirm-del-acc" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Clear Everything</button>
+        </div>
+      `);
+
+      document.getElementById('modal-cancel').onclick = closeModal;
+      document.getElementById('modal-confirm-del-acc').onclick = async () => {
+        await idbClearAll().catch(() => {});
+        localStorage.removeItem(STORAGE_KEY);
+        state = {
+          onboarded: true,
+          theme: state.theme,
+          user: null,
+          resumes: [],
+          recentIds: [],
+          reports: [],
+        };
+        saveState();
+        closeModal();
+        document.getElementById('screen-settings').classList.add('hidden');
+        document.getElementById('input-profile-first').value = '';
+        document.getElementById('input-profile-last').value = '';
+        document.getElementById('chk-legal-consent').checked = false;
+        showScreen('screen-setup');
+        triggerHaptic('success');
+        showToast('All local data cleared.', 'success');
+      };
+    });
+
+    /* =====================================================================
+     * NETWORK STATUS & GLOBAL ERROR BOUNDARY
+     * ===================================================================== */
+    function updateOnlineStatus() {
+      document.getElementById('offline-banner').classList.toggle('hidden', navigator.onLine);
+    }
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+
+    window.addEventListener('error', (e) => {
+      console.error('Global error caught:', e.error || e.message);
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      console.error('Unhandled promise rejection:', e.reason);
+    });
+
+    /* =====================================================================
+     * BOOTSTRAP APPLICATION
+     * ===================================================================== */
+    function initMainApp() {
+      if (!state.user) return;
+      document.getElementById('header-user-id').textContent = `ID: ${state.user.uniqueId}`;
+      switchTab('resumes');
+    }
+
+    function bootstrap() {
+      loadState();
+      applyTheme(state.theme || 'light');
+      updateOnlineStatus();
+
+      document.title = `${APP_NAME} — Free Paperless Resume Sharing`;
+      document.querySelectorAll('[data-app-name]').forEach((el) => {
+        el.textContent = APP_NAME;
+      });
+
+      renderOnboardSlide();
+
+      setTimeout(() => {
+        const splash = document.getElementById('screen-splash');
+        splash.style.opacity = '0';
+        setTimeout(() => splash.classList.add('hidden'), 300);
+
+        if (!state.onboarded) {
+          showScreen('screen-onboarding');
+        } else if (!state.user) {
+          showScreen('screen-setup');
+        } else {
+          initMainApp();
+          showScreen('screen-main');
+        }
+
+        const hashMatch = window.location.hash.match(/#r=([A-Z0-9]+)/i);
+        if (hashMatch) {
+          lookupCandidateById(hashMatch[1]);
+        }
+      }, 650);
+    }
+
+    bootstrap();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
